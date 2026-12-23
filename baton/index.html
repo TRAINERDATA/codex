@@ -1251,7 +1251,13 @@ const ACTIONS = {
   copyBackup() { copy(backupText(), '복사했어요', true); return false; },
   copyRaw() { copy(rescueText(), '복사했어요'); return false; },
   download() {
-    try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([backupText()], { type: 'application/json' })); a.download = 'baton-' + today() + '.json'; a.click(); markBackup(); toast('파일이 안 생기면 백업 복사를 쓰세요'); }
+    const name = 'baton-' + today() + '.json', text = backupText();
+    if (window.claude) { // Claude 미리보기 안: 파일은 뷰어를 거쳐야만 저장된다
+      if (!saver) { toast('여기서는 파일 저장이 안 돼요. 백업 복사를 쓰세요'); return false; }
+      saver.save({ filename: name, data: text }).then(() => { markBackup(); toast('파일로 저장했어요'); render(); }, (e) => toast(e && e.code === 'declined' ? '저장하지 않았어요' : '파일 저장이 안 돼요. 백업 복사를 쓰세요'));
+      return false;
+    }
+    try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name; a.click(); markBackup(); toast('파일이 안 생기면 백업 복사를 쓰세요'); }
     catch (e) { toast('여기서는 파일 저장이 안 돼요. 백업 복사를 쓰세요'); return false; }
   },
   share() { // 휴대폰의 공유 창으로 백업을 다른 앱(메모, 메신저, 파일)에 보낸다
@@ -1330,6 +1336,8 @@ window.addEventListener('pageshow', (e) => { if (e.persisted) resync(); });
 
 // Claude 미리보기 안에서만 쓰인다: 새 버전이 올라와 화면이 새로 열릴 때 보던 탭과 쓰던 글을 되살린다. 다른 곳에서는 그냥 render()와 같다.
 const hot = window.claude && window.claude.hot;
+let saver = null; // 미리보기의 파일 저장 통로. 준비되면 채워진다.
+try { if (window.claude && window.claude.use) window.claude.use('downloads').then((d) => { saver = d || null; }, () => {}); } catch (e) {}
 function boot(d) {
   if (d && isObj(d.draft)) Object.assign(draft, d.draft);
   if (d && TABS.some(t => t[0] === d.tab)) ui.tab = d.tab;
