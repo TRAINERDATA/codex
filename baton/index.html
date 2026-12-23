@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <style>
-/* 레이아웃: 무광 검정 위에 글자와 가는 선만 왼쪽 정렬로 한 줄기(최대 480px). 아이보리 미션 카드가 유일하게 밝은 면이자 유일한 상자다. 아래에 고정 탭 4개. */
+/* 레이아웃: 무광 검정 위에 글자와 가는 선만 왼쪽 정렬로 한 줄기(최대 480px). 아이보리 미션 카드가 유일하게 밝은 면이자 유일한 상자다. 아래에 고정 탭 5개. */
 :root {
   color-scheme: dark;
 
@@ -77,6 +77,8 @@ ul, ol { list-style: none; padding: 0; }
 /* ── 화면 틀 ─────────────────────────────── */
 #app { display: flex; flex-direction: column; max-width: 480px; min-height: 100vh; min-height: 100dvh; margin: 0 auto;
   padding: env(safe-area-inset-top, 0px) 0 calc(var(--nav) + max(env(safe-area-inset-bottom, 0px), 8px)); }
+/* 아이폰 홈 화면 앱: 스크롤한 내용이 시계와 배터리 뒤로 비치지 않게 맨 위를 덮는다 */
+body::before { content: ""; position: fixed; z-index: 25; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: var(--ink); }
 .top { flex: none; display: flex; align-items: center; justify-content: space-between; height: 64px; padding: var(--s-2) var(--gutter) 0; }
 .top-date { font-size: var(--t-l); font-weight: 600; letter-spacing: -.02em; }
 .top-date span { font-weight: 500; color: var(--mute); }
@@ -100,7 +102,7 @@ ul, ol { list-style: none; padding: 0; }
 
 /* ── 버튼과 입력 ─────────────────────────────── */
 .btn { display: inline-flex; align-items: center; justify-content: center; height: 56px; padding: 0 22px; border-radius: var(--r-ctl); font-size: var(--t-l); font-weight: 600; white-space: nowrap; }
-/* 주 버튼: 검정 종이에 박으로 찍은 테두리와 글자. 한 화면에 하나. */
+/* 주 버튼: 검정 종이에 박으로 찍은 테두리와 글자. 한 화면에 하나(봉인, 아침의 체중 저장). 나머지는 .btn-line. */
 .btn-primary { color: var(--foil); background: rgb(201 173 116 / .12); box-shadow: inset 0 0 0 1px var(--foil); }
 .btn-primary:active { background: rgb(201 173 116 / .24); }
 .btn-primary:disabled { color: var(--mute); background: none; box-shadow: inset 0 0 0 1px var(--line-2); cursor: not-allowed; }
@@ -170,7 +172,7 @@ textarea.field:focus { border-color: var(--bone); }
 .weigh { margin-top: 48px; }
 .intro + .weigh { margin-top: var(--s-6); }
 .weigh-head { display: flex; align-items: baseline; justify-content: space-between; }
-.weigh-head h3 { font-size: var(--t-m); font-weight: 600; }
+.weigh-head h3 { flex: none; font-size: var(--t-m); font-weight: 600; }
 .weigh-head span { font-size: var(--t-s); color: var(--mute); }
 .weigh-row { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 6px; }
 .weigh-val { display: flex; align-items: baseline; gap: 6px; font-size: var(--n-xl); line-height: 1.05; font-weight: 300; letter-spacing: -.04em; }
@@ -184,7 +186,7 @@ textarea.field:focus { border-color: var(--bone); }
 .ruler-wrap { position: relative; margin: var(--s-2) calc(-1 * var(--gutter)) 0;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); }
 .ruler-wrap::after { content: ""; position: absolute; left: 50%; top: 4px; width: 2px; height: 34px; margin-left: -1px; border-radius: 1px; background: var(--bone); pointer-events: none; }
-.ruler { display: flex; height: 66px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.ruler { display: flex; height: 66px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; cursor: grab; -webkit-user-select: none; user-select: none; }
 .ruler::-webkit-scrollbar { display: none; }
 .ruler:focus-visible { outline-offset: -2px; }
 .ruler .sp { flex: 0 0 50%; }
@@ -212,7 +214,7 @@ textarea.field:focus { border-color: var(--bone); }
 .wrow + .wrow { margin-top: 0; }
 .weigh-head span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-left: var(--s-4); }
 .weigh.is-read { margin: var(--s-5) 0 var(--s-4); }
-.weigh.is-read .btn-line { flex: 1; height: 56px; font-size: var(--t-l); font-weight: 600; }
+.weigh .actions .btn-line { flex: 1; height: 56px; font-size: var(--t-l); font-weight: 600; }
 .intro + .checks, .weigh + .checks { margin-top: var(--s-5); }
 .check-o { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-1); }
 .opt { height: 46px; padding: 0 2px; border-radius: var(--r-ctl); box-shadow: inset 0 0 0 1px var(--line); font-weight: 500; color: var(--mute); text-align: center; white-space: nowrap; }
@@ -271,7 +273,8 @@ textarea.field:focus { border-color: var(--bone); }
 .env-in { border-radius: 4px; background: repeating-linear-gradient(135deg, rgb(201 173 116 / .1) 0 1px, transparent 1px 6px), #0B0A09; box-shadow: 0 34px 48px -26px #000, 0 2px 3px rgb(0 0 0 / .5); }
 .env-front { z-index: 3; border-radius: 4px; clip-path: polygon(0 0, 50% 51.5%, 100% 0, 100% 100%, 0 100%); background: var(--grain-light), var(--env); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .05); }
 .env-front svg, .flap-out svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; }
-.env-shade { stroke: #000; stroke-opacity: .55; stroke-width: 9; filter: blur(4px); transform: translateY(5px); transition: opacity .2s; }
+/* 흐림은 SVG 필터(#soft, index.html 위쪽 defs)로 준다. CSS filter는 사파리에서 SVG 안쪽 요소에 먹지 않는다. */
+.env-shade { stroke: #000; stroke-opacity: .55; stroke-width: 9; transform: translateY(5px); transition: opacity .2s; }
 .env-seam { stroke: rgb(255 255 255 / .07); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .env-flapwrap { z-index: 4; perspective: 900px; perspective-origin: 50% 0; pointer-events: none; }
 .env-flap { position: absolute; left: 0; right: 0; top: 0; height: 57%; transform-origin: 50% 0; }
@@ -364,11 +367,15 @@ textarea.field:focus { border-color: var(--bone); }
 .memo small { grid-column: 1; font-size: var(--t-s); color: var(--mute); }
 .memo .link { grid-column: 2; grid-row: 1 / span 2; margin-right: calc(-1 * var(--s-2)); }
 .memo.is-due .row { grid-column: 1 / -1; margin-top: var(--s-2); }
+/* 버튼이 둘인 줄(책 목록): 오른쪽에 나란히 둔다 */
+.memo-acts { grid-column: 2; grid-row: 1 / span 2; display: flex; margin-right: calc(-1 * var(--s-2)); }
+.memo-acts .link { margin-right: 0; }
+.link.is-sure { color: var(--bone); }
 .mix { margin-bottom: var(--s-3); border-bottom: 1px solid var(--line); }
 .mix p { padding: 12px 0; border-top: 1px solid var(--line); color: var(--bone-2); }
 .mix p.mix-c { color: var(--bone); font-weight: 600; }
 
-/* ── 나 ─────────────────────────────── */
+/* ── 통계 ─────────────────────────────── */
 .total { display: flex; align-items: baseline; gap: 5px; margin-top: 18px; }
 .total-n { font-size: var(--n-2xl); line-height: 1; font-weight: 300; letter-spacing: -.045em; }
 .total-u { font-size: var(--t-xl); font-weight: 500; color: var(--mute); }
@@ -457,6 +464,7 @@ textarea.field:focus { border-color: var(--bone); }
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
   <linearGradient id="foil" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#E9D7AC"/><stop offset=".34" stop-color="#CDB27A"/><stop offset=".6" stop-color="#A98C57"/><stop offset="1" stop-color="#D3B984"/></linearGradient>
+  <filter id="soft" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="4"/></filter>
 </defs></svg>
 <div id="app"></div>
 <nav class="tabs" aria-label="화면"><div id="tabs"></div></nav>
@@ -471,6 +479,7 @@ textarea.field:focus { border-color: var(--bone); }
    먼저 README.md를 읽을 것. 이 파일의 구조:
    1. CONTENT  : 미션, 체크 항목, 섞기 카드. 배열에 줄만 추가하면 된다.
    2. STORE    : localStorage 'baton.v1' 한 키에 JSON 하나. 모든 레코드는 {id, updatedAt}.
+                 묶음(collection)을 새로 더할 때는 SCHEMA를 올리지 않는다: 옛 버전은 모르는 묶음을 그대로 들고 다닌다.
    3. DERIVED  : 점수, 연속, 통계. 저장하지 않고 원본 기록에서 매번 계산한다.
    4. VIEWS    : 탭 5개(오늘/기록/독서/메모/통계). render()가 #app을 통째로 다시 그린다.
    5. ACTIONS  : data-act="이름" 버튼 → ACTIONS[이름](버튼) → render().
@@ -509,7 +518,7 @@ const CHALLENGES = [
 ].map(([id, cat, text]) => ({ id, cat, text }));
 
 // 하루 체크: 한 번씩 누르는 기록. options는 [id, 이름, 등급] 최대 3개. 등급은 통계의 막대 길이(2 좋음, 1 중간, 0 나쁨).
-// multi: true면 여러 개를 켤 수 있다. key와 id는 저장되므로 바꾸지 않는다(이름은 바꿔도 된다).
+// multi: true면 여러 개를 켤 수 있고, 등급 숫자 대신 켠 개수가 등급이 된다. key와 id는 저장되므로 바꾸지 않는다(이름은 바꿔도 된다).
 const CHECKS = [
   { key: 'dinner', label: '저녁', options: [['diet', '식단', 2], ['half', '반만 먹음', 1], ['full', '다 먹음', 0]] },
   { key: 'move', label: '운동', multi: true, options: [['swim', '수영', 1], ['gym', '헬스', 1]] },
@@ -519,6 +528,8 @@ const CHECKS = [
 // 메모 섞기에서 두 메모 옆에 놓는 한 줄
 const MIX_CARDS = ['반대로 하면', '10배로 키우면', '10분 안에 끝내려면', '운동에 적용하면', '내 업무 관점에서', '돈을 안 쓰고 하려면',
   '하나를 빼면', '둘을 합치면', '매일 하려면', '이번 주말에 시작하려면', '숫자로 잰다면', '가장 쉬운 방법은'];
+// 확률 단계. 값을 빼거나 바꾸지 않는다: clean()이 목록에 없는 확률의 봉투를 읽지 못한 기록으로 돌려 점수에서 빠진다.
+// 개수를 바꾸면 style.css의 .odds 칸 수(repeat(5))도 바꾼다.
 const PROBS = [10, 30, 50, 70, 90];
 const VERDICT = { done: { label: '성공', o: 1 }, half: { label: '절반', o: 0.5 }, fail: { label: '실패', o: 0 } };
 const REVIEW_GAPS = [3, 7, 14, 30]; // 메모가 다시 나타나는 간격(일)
@@ -540,8 +551,8 @@ const dayNum = (ds) => Math.round(parse(ds).getTime() / 864e5);
 const diffDays = (a, b) => dayNum(b) - dayNum(a);
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 const longDate = (ds) => { const d = parse(ds); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; };
-// 12.05 꼴. 올해가 아니면 25.12.05처럼 해를 붙인다.
-const md = (ds, T) => { const d = parse(ds); return (T && ds.slice(0, 4) !== T.slice(0, 4) ? ds.slice(2, 4) + '.' : '') + (d.getMonth() + 1) + '.' + pad(d.getDate()); };
+// 12.05, 01.04 꼴. T를 주면 그해가 아닐 때 25.12.05처럼 해를 붙인다.
+const md = (ds, T) => (T && ds.slice(0, 4) !== T.slice(0, 4) ? ds.slice(2, 4) + '.' : '') + ds.slice(5, 7) + '.' + ds.slice(8);
 function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 function rng(seed) { let a = hash(seed); return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const pick = (arr, r) => arr[Math.floor(r() * arr.length)];
@@ -553,7 +564,9 @@ const emptyState = () => ({ schemaVersion: SCHEMA, envelopes: {}, days: {}, memo
 // blocked: 이 브라우저가 저장을 막는다. locked: 읽을 수 없는 기록이 있어서 덮어쓰지 않는다. dropped: 이번에 새로 읽지 못한 레코드 수.
 const store = { blocked: false, locked: null, dropped: 0, update: false }; // update: 새 버전을 받아 두었다
 const isDate = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
-const isId = (s) => typeof s === 'string' && /^[\w.:-]{1,80}$/.test(s);
+const isId = (s) => typeof s === 'string' && /^[\w.:-]{1,80}$/.test(s) && s !== '__proto__';
+const KNOWN = Object.keys(emptyState()); // 이 버전이 아는 최상위 키. 나머지는 손대지 않고 들고 다닌다.
+const plainKey = (k) => !KNOWN.includes(k) && k !== 'exportedAt' && k !== '__proto__';
 const str = (v, max) => typeof v === 'string' ? v.slice(0, max || 300) : '';
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
@@ -563,6 +576,7 @@ function clean(coll, r) {
   if (!isObj(r) || !isId(r.id)) return null;
   const out = Object.assign({}, r, { updatedAt: Number(r.updatedAt) || 0 });
   if (coll === 'envelopes') {
+    // id는 'env-' + opensOn(기록 탭이 이 id로 찾는다). peekedOn: 봉투를 연 날. openedOn: 결과를 누른 날(연 날이 아니다).
     if (!isDate(r.sealedOn) || !isDate(r.opensOn) || !isObj(r.challenge) || typeof r.challenge.text !== 'string' || !PROBS.includes(r.prob)) return null;
     const v = r.verdict === 'betray' ? 'fail' : r.verdict; // 옛 이름
     out.challenge = { id: str(r.challenge.id, 80), cat: str(r.challenge.cat, 20) || CATS[0], text: str(r.challenge.text) };
@@ -579,13 +593,17 @@ function clean(coll, r) {
       const v = r.checks[k]; if (!isId(k)) continue;
       checks[k] = Array.isArray(v) ? v.filter(isId).slice(0, 12) : isId(v) ? v : null;
     }
-    const read = isObj(r.read) && isId(r.read.book) && Number(r.read.page) >= 0 ? { book: r.read.book, page: Math.min(P_MAX, Math.round(Number(r.read.page))) } : null;
-    return Object.assign(out, { weight: w >= W_MIN && w <= W_MAX ? Math.round(w * 10) / 10 : null, wSkip: !!r.wSkip, checks, read });
+    // reads: 그날 책마다 어디까지 읽었나 { 책 id: 쪽 }. read는 하루에 한 권만 적던 옛 모양이라 reads로 옮긴다.
+    const from = isObj(r.reads) ? r.reads : isObj(r.read) && isId(r.read.book) ? { [r.read.book]: r.read.page } : {}, reads = {};
+    for (const k of Object.keys(from).slice(0, 40)) { const n = Math.round(Number(from[k])); if (isId(k) && from[k] != null && n >= 0) reads[k] = Math.min(P_MAX, n); }
+    delete out.read;
+    return Object.assign(out, { weight: w >= W_MIN && w <= W_MAX ? Math.round(w * 10) / 10 : null, wSkip: !!r.wSkip, checks, reads });
   }
-  if (coll === 'books') {
+  if (coll === 'books') { // 상태: 읽는 중(하나), 덮어 둠(paused), 다 읽음(finishedOn), 삭제(deleted)
     if (typeof r.title !== 'string' || !r.title.trim() || !isDate(r.startedOn)) return null;
-    const n = Math.round(Number(r.pages));
-    return Object.assign(out, { title: str(r.title, 60), pages: n >= 1 && n <= P_MAX ? n : null, finishedOn: isDate(r.finishedOn) ? r.finishedOn : null, deleted: !!r.deleted });
+    const n = Math.round(Number(r.pages)), pages = n >= 1 && n <= P_MAX ? n : null, from = Math.round(Number(r.startPage));
+    return Object.assign(out, { title: str(r.title, 60), pages, startPage: from >= 1 && from <= (pages || P_MAX) ? from : 0, // startPage: 이 앱에 적기 전에 이미 읽은 쪽
+      paused: !!r.paused, finishedOn: isDate(r.finishedOn) ? r.finishedOn : null, reopenedOn: isDate(r.reopenedOn) ? r.reopenedOn : null, deleted: !!r.deleted }); // reopenedOn: 다 읽음을 되돌린 날
   }
   if (coll === 'goals') { // id는 'read-연도'
     const n = Math.round(Number(r.books));
@@ -613,11 +631,14 @@ function normalize(raw) {
       const r = clean(c, v);
       if (r) { if (!st[c][r.id] || st[c][r.id].updatedAt < r.updatedAt) st[c][r.id] = r; return; }
       if (fresh) dropped++;
-      if (isObj(v) && Object.keys(st.unread[c] || {}).length < 500) (st.unread[c] = st.unread[c] || {})[k] = v; // 읽지 못해도 버리지 않는다
+      if (isObj(v) && k !== '__proto__' && Object.keys(st.unread[c] || {}).length < 500) (st.unread[c] = st.unread[c] || {})[k] = v; // 읽지 못해도 버리지 않는다
     };
     for (const k of Object.keys(held)) take(k, held[k], false);
     for (const k of Object.keys(src)) take(k, src[k], true);
   }
+  // 이 버전이 모르는 최상위 키(나중 버전이 더한 묶음)는 그대로 둔다. 저장과 백업에 실려 다닌다.
+  if (isObj(raw)) for (const k of Object.keys(raw)) if (plainKey(k)) st[k] = raw[k];
+  if (raw && isObj(raw.unread)) for (const k of Object.keys(raw.unread)) if (!COLLECTIONS.includes(k) && k !== '__proto__') st.unread[k] = raw.unread[k];
   return { st, dropped };
 }
 // 디스크를 읽는다. null: 저장 불가. {bad}: 있지만 읽을 수 없다(절대 덮어쓰지 않는다).
@@ -656,15 +677,15 @@ function mergeRecord(c, a, b, smart) {
   const newer = b.updatedAt > a.updatedAt ? b : a, older = newer === a ? b : a;
   if (!smart) return newer;
   const bump = (rec, patch) => Object.assign({}, rec, patch, { updatedAt: newer.updatedAt + 1 });
-  if (c === 'days') { // 한쪽에만 있는 체중, 체크, 독서 기록을 살린다
-    const checks = Object.assign({}, older.checks), weight = newer.weight != null ? newer.weight : older.weight, read = newer.read || older.read;
+  if (c === 'days') { // 한쪽에만 있는 체중, 체크, 책별 독서 기록을 살린다
+    const checks = Object.assign({}, older.checks), weight = newer.weight != null ? newer.weight : older.weight, reads = Object.assign({}, older.reads, newer.reads);
     for (const k of Object.keys(newer.checks)) if (newer.checks[k] != null || !(k in checks)) checks[k] = newer.checks[k];
-    if (weight === newer.weight && read === newer.read && JSON.stringify(checks) === JSON.stringify(newer.checks)) return newer;
-    return bump(newer, { weight, checks, read });
+    if (weight === newer.weight && JSON.stringify(checks) === JSON.stringify(newer.checks) && Object.keys(reads).length === Object.keys(newer.reads).length) return newer;
+    return bump(newer, { weight, checks, reads });
   }
-  if (c === 'books' && !!a.finishedOn !== !!b.finishedOn) { // 다 읽었다고 적은 쪽이 남는다
-    const done = a.finishedOn ? a : b;
-    return done === newer ? newer : bump(done, {});
+  if (c === 'books' && !!a.finishedOn !== !!b.finishedOn) { // 다 읽었다고 적은 쪽이 남는다. 그 뒤에 되돌린 기록이 있으면 되돌린 쪽이 남는다.
+    const done = a.finishedOn ? a : b, open = done === a ? b : a, keep = open.reopenedOn && open.reopenedOn >= done.finishedOn ? open : done;
+    return keep === newer ? newer : bump(keep, {});
   }
   if (c === 'envelopes' && !!a.verdict !== !!b.verdict) { // 결과를 누른 쪽이 남는다
     const judged = a.verdict ? a : b;
@@ -686,13 +707,26 @@ function absorb(other, smart) {
       const mine = S[c][id], merged = mine ? mergeRecord(c, mine, other[c][id], smart) : other[c][id];
       if (merged !== mine) { S[c][id] = merged; n++; }
     }
-    const held = other.unread && other.unread[c];
-    if (held) for (const k of Object.keys(held)) { S.unread[c] = S.unread[c] || {}; if (!(k in S.unread[c])) S.unread[c][k] = held[k]; }
+  }
+  if (other.unread) for (const c of Object.keys(other.unread)) { // 읽지 못한 레코드는 양쪽 것을 모두 남긴다
+    const held = other.unread[c]; if (!isObj(held) || c === '__proto__') continue;
+    S.unread[c] = S.unread[c] || {};
+    for (const k of Object.keys(held)) if (!(k in S.unread[c]) && k !== '__proto__') S.unread[c][k] = held[k];
+  }
+  for (const k of Object.keys(other)) { // 모르는 묶음: 없으면 받아 오고, 양쪽에 있으면 레코드별로 updatedAt이 큰 쪽을 남긴다
+    if (!plainKey(k)) continue;
+    if (!(k in S)) { S[k] = other[k]; continue; }
+    if (!isObj(S[k]) || !isObj(other[k])) continue;
+    for (const id of Object.keys(other[k])) {
+      const mine = S[k][id], theirs = other[k][id];
+      if (id !== '__proto__' && (mine === undefined || (isObj(mine) && isObj(theirs) && Number(theirs.updatedAt) > Number(mine.updatedAt)))) S[k][id] = theirs;
+    }
   }
   return n;
 }
 function importBackup(text) {
   const obj = JSON.parse(text);
+  if (isObj(obj) && obj.schemaVersion > SCHEMA) throw new Error('새 버전에서 만든 백업이라 이 버전은 읽지 못해요.');
   if (!isObj(obj) || obj.schemaVersion !== SCHEMA) throw new Error('바통 백업이 아니에요.');
   const { st, dropped } = normalize(obj), n = absorb(st, true);
   save(); return { n, dropped };
@@ -759,16 +793,34 @@ function checkGrade(c, v) {
   if (c.multi) return Array.isArray(v) ? Math.min(2, v.filter(x => c.options.some(o => o[0] === x)).length) : null;
   const o = c.options.find(x => x[0] === v); return o ? o[2] : null;
 }
+// 그날 켠 체크를 '저녁 식단', '운동 수영 헬스'처럼 항목 이름을 붙여 돌려준다.
 function checkNames(day) {
   if (!day) return [];
-  return CHECKS.flatMap(c => { const v = day.checks[c.key]; return c.options.filter(o => c.multi ? Array.isArray(v) && v.includes(o[0]) : v === o[0]).map(o => o[1]); });
+  return CHECKS.map(c => { const v = day.checks[c.key], on = c.options.filter(o => c.multi ? Array.isArray(v) && v.includes(o[0]) : v === o[0]).map(o => o[1]); return on.length ? c.label + ' ' + on.join(' ') : ''; }).filter(Boolean);
 }
 // 독서. 기록은 '어디까지 읽었나'(쪽)로 남기고, 그날 읽은 양은 그 책의 앞 기록과의 차이로 계산한다.
-const activeBook = () => Object.values(S.books).filter(b => !b.deleted && !b.finishedOn).sort((a, b) => a.startedOn < b.startedOn ? 1 : a.startedOn > b.startedOn ? -1 : b.updatedAt - a.updatedAt)[0];
-function readLog() { // { by: 날짜별 읽은 쪽수, at: 책별 현재 쪽 }
+// 읽는 책은 하나다. 다 읽지 않은 나머지는 전부 '덮어 둔 책'으로 보여서, 어떤 책도 화면에서 사라지지 않는다.
+const byNewest = (a, b) => a.startedOn < b.startedOn ? 1 : a.startedOn > b.startedOn ? -1 : b.updatedAt - a.updatedAt;
+const openBooks = () => Object.values(S.books).filter(b => !b.deleted && !b.finishedOn);
+const activeBook = () => openBooks().filter(b => !b.paused).sort(byNewest)[0];
+const shelvedBooks = () => { const a = activeBook(); return openBooks().filter(b => b !== a).sort((x, y) => y.updatedAt - x.updatedAt); };
+// { by: 날짜별 읽은 쪽수(책을 합친 것), at: 책별 현재 쪽 }. before를 주면 그 날짜 전까지만 본다.
+function readLog(before) {
   const at = {}, by = {};
-  for (const d of Object.values(S.days).filter(d => d.read).sort((a, b) => a.id < b.id ? -1 : 1)) { const r = d.read; by[d.id] = Math.max(0, r.page - (at[r.book] || 0)); at[r.book] = r.page; }
+  for (const b of Object.values(S.books)) if (b.startPage) at[b.id] = b.startPage;
+  for (const d of Object.values(S.days).sort((a, b) => a.id < b.id ? -1 : 1)) {
+    if (before && d.id >= before) break;
+    for (const k of Object.keys(d.reads)) {
+      if (S.books[k] && S.books[k].deleted) continue; // 삭제한 책은 세지 않는다
+      by[d.id] = (by[d.id] || 0) + Math.max(0, d.reads[k] - (at[k] || 0)); at[k] = d.reads[k];
+    }
+  }
   return { by, at };
+}
+// 책 한 권의 오늘 자리: prev 어제까지 읽은 쪽, at 지금 쪽, mine 오늘 적었는지
+function pageNow(book, T) {
+  const prev = readLog(T).at[book.id] || 0, day = S.days[T], mine = !!day && day.reads[book.id] != null;
+  return { prev, at: mine ? day.reads[book.id] : prev, mine };
 }
 function readYear(year, log) {
   const days = Object.keys(log.by).filter(d => d.slice(0, 4) === year && log.by[d] > 0);
@@ -791,6 +843,7 @@ let fx = null; // 이번 render에서만 재생할 애니메이션 이름
 let drawnAt = 0; // 마지막으로 화면을 그린 시각. 바로 뒤의 탭이 새 버튼에 떨어지는 것을 막는 데 쓴다.
 const val = (id) => String(draft[id] || '').trim();
 const input = (id, ph, max, label) => `<input class="field" type="text" id="${id}" maxlength="${max || 80}" placeholder="${esc(ph)}" aria-label="${esc(label || ph)}" value="${esc(draft[id] || '')}" autocomplete="off" enterkeyhint="done">`;
+// 탭 키는 화면 함수 이름과 짝이다. 주의: 'book'은 기록 탭(viewBook, 봉투 장부)이고 책이 아니다. 책은 'read'(viewRead), 통계는 'me'(viewMe).
 const TABS = [['today', '오늘'], ['book', '기록'], ['read', '독서'], ['memo', '메모'], ['me', '통계']];
 const ICONS = { minus: '<path d="M3 8h10"/>', plus: '<path d="M3 8h10M8 3v10"/>', down: '<path d="m3 6 5 5 5-5"/>', up: '<path d="m3 10 5-5 5 5"/>', right: '<path d="m6 3 5 5-5 5"/>',
   swap: '<path d="M3 6h10l-3-3M13 10H3l3 3"/>', pen: '<path d="m3 13 1-4 7-7 3 3-7 7z"/>', undo: '<path d="M6 3 3 6l3 3M3 6h6a4 4 0 0 1 0 8H7"/>' };
@@ -803,7 +856,7 @@ function render() {
   try { draw(); }
   catch (e) { // 화면을 그리다 죽어도 백업과 초기화 버튼은 남긴다
     console.error(e);
-    $('app').innerHTML = `<div class="notice"><b>화면을 그리지 못했어요.</b>${esc(e.message)}<div class="row"><button class="btn btn-line" data-act="copyBackup">백업 복사</button><button class="btn btn-line" data-act="reset">${ui.confirm === 'reset' ? '한 번 더 누르면 삭제' : '초기화'}</button></div></div>`;
+    $('app').innerHTML = `<div class="notice"><b>화면을 띄우지 못했어요.</b>${esc(e.message)}<div class="row"><button class="btn btn-line" data-act="copyBackup">백업 복사</button><button class="btn btn-line" data-act="reset">${ui.confirm === 'reset' ? '한 번 더 누르면 삭제' : '초기화'}</button></div></div>`;
   }
   drawnAt = Date.now();
 }
@@ -841,8 +894,8 @@ function viewToday(T) {
   if (sealedNow) h += sealedBlock(sealed);
   if (env) h += missionCard(env, T);
   else if (judged) h += missionCard(judged, T);
-  h += weightBlock(T, day);
-  if (!(env && weighing)) h += readBlock(T, day) + checksBlock(day); // 아침에 체중을 재는 동안은 나머지를 숨겨 화면을 짧게 둔다
+  h += weightBlock(T, day, !!env || !!sealedNow);
+  if (!(env && weighing)) h += readBlock(T) + checksBlock(day); // 아침에 체중을 재는 동안은 나머지를 숨겨 화면을 짧게 둔다
   if (!env && !sealedNow) h += composer(T, sealed);
   const memo = dueMemos(T)[0], age = backupAge(T), year = T.slice(0, 4);
   if (T.slice(5) <= '01-07' && !S.goals['read-' + year]) h += `<section class="nudge"><p class="nudge-k">${year}년 독서 목표</p>${goalRow(year)}</section>`; // 새해 첫 주에만 묻는다
@@ -854,7 +907,7 @@ function viewToday(T) {
 }
 function envelopeArt(day, cls) {
   return `<div class="env ${cls}" aria-hidden="true"><div class="env-in"></div><div class="env-slot"><div class="env-card"></div></div>
-    <div class="env-front"><svg viewBox="0 0 326 230" preserveAspectRatio="none"><path d="M0 0 163 131 326 0" class="env-shade"/><path d="M0 230 143 112M326 230 183 112" class="env-seam"/></svg></div>
+    <div class="env-front"><svg viewBox="0 0 326 230" preserveAspectRatio="none"><path d="M0 0 163 131 326 0" class="env-shade" filter="url(#soft)"/><path d="M0 230 143 112M326 230 183 112" class="env-seam"/></svg></div>
     <div class="env-flapwrap"><div class="env-flap"><div class="flap-in"></div><div class="flap-out"><svg viewBox="0 0 326 131" preserveAspectRatio="none"><path d="M0 0 163 131 326 0" class="env-edge"/></svg></div></div></div>
     <svg class="env-seal" viewBox="0 0 52 52"><circle cx="26" cy="27" r="24" fill="#000" opacity=".45"/><circle cx="26" cy="26" r="24" class="seal-face"/><circle cx="26" cy="26" r="23" class="seal-hi"/>
       <circle cx="26" cy="26" r="19" class="seal-ring" stroke-width="2" stroke-dasharray="1 1"/><circle cx="26" cy="26" r="16" class="seal-ring" stroke-width="1" stroke-opacity=".5"/>
@@ -878,7 +931,8 @@ function missionCard(env, T) {
           return `<button data-act="judge" data-v="${k}" aria-label="${VERDICT[k].label}, ${signed(n)}점">${mark(k)}<b>${VERDICT[k].label}</b><span>${signed(n)}</span></button>`; }).join('')}</div>`}
   </article>`;
 }
-function weightBlock(T, day) {
+// lead: 이 화면의 주 버튼이 체중 저장인가. 봉인 버튼이 같이 보이는 밤에는 선 버튼으로 낮춘다(주 버튼은 한 화면에 하나).
+function weightBlock(T, day, lead) {
   const last = lastWeight(T), has = day && day.weight != null;
   if (!ui.editWeight && (has || (day && day.wSkip))) {
     const d = has && last ? Math.round((day.weight - last.weight) * 10) / 10 : null;
@@ -891,7 +945,7 @@ function weightBlock(T, day) {
         : `<button class="weigh-val" data-act="wType" aria-label="체중 ${start.toFixed(1)}kg, 눌러서 직접 입력"><span id="wVal">${start.toFixed(1)}</span><small>kg</small></button>
       <div class="steps"><button class="step" data-act="wStep" data-d="-1" aria-label="0.1 내리기">${icon('minus')}</button><button class="step" data-act="wStep" data-d="1" aria-label="0.1 올리기">${icon('plus')}</button></div>`}</div>
     ${typing ? '' : rulerHtml('w', start, last ? last.weight : null, '체중')}
-    <div class="actions"><button class="btn btn-primary" data-act="wSave">저장</button><button class="btn btn-quiet" data-act="wSkip">${has || (day && day.wSkip) ? '취소' : '건너뛰기'}</button></div></section>`;
+    <div class="actions"><button class="btn ${lead ? 'btn-primary' : 'btn-line'}" data-act="wSave">저장</button><button class="btn btn-quiet" data-act="wSkip">${has || (day && day.wSkip) ? '취소' : '건너뛰기'}</button></div></section>`;
 }
 // 눈금 한 줄. 체중과 독서가 같이 쓴다. 가운데 선 아래로 눈금이 지나가고, prev는 지난 기록 자리에 작은 고리로 남는다.
 function rulerHtml(key, value, prev, label) {
@@ -902,17 +956,17 @@ function rulerHtml(key, value, prev, label) {
     <i class="sp"></i><div class="ticks" style="width:${n * W_PX + 1}px">${labels}${prev != null ? `<i class="prev" style="left:${Math.round((prev - R.min) / R.step * W_PX)}px"></i>` : ''}</div><i class="sp"></i></div></div>`;
 }
 // 독서 한 줄: 누르면 쪽수 눈금이 열린다. 어디까지 읽었는지만 맞추면 그날 읽은 양은 계산된다.
-function readBlock(T, day) {
+function readBlock(T) {
   const book = activeBook();
   if (!book) return `<button class="wrow" data-act="tab" data-tab="read"><span class="wrow-k">독서</span><span class="wrow-v is-dim">읽을 책 정하기</span>${icon('right')}</button>`;
-  const log = readLog(), at = log.at[book.id] || 0, mine = day && day.read && day.read.book === book.id;
-  if (!ui.editRead) return `<button class="wrow" data-act="rEdit" aria-label="독서 기록, ${esc(book.title)} ${at}쪽"><span class="wrow-k">독서</span><span class="wrow-v"><span class="wrow-t">${esc(book.title)}</span><span class="wrow-p">${at}쪽${mine ? `<span class="wrow-d">+${log.by[T]}</span>` : ''}</span></span>${icon('down')}</button>`;
-  const start = pStart(), before = mine ? at - log.by[T] : at;
+  const p = pageNow(book, T);
+  if (!ui.editRead) return `<button class="wrow" data-act="rEdit" aria-label="독서 기록, ${esc(book.title)} ${p.at}쪽"><span class="wrow-k">독서</span><span class="wrow-v"><span class="wrow-t">${esc(book.title)}</span><span class="wrow-p">${p.at}쪽${p.mine ? `<span class="wrow-d">+${Math.max(0, p.at - p.prev)}</span>` : ''}</span></span>${icon('down')}</button>`;
+  const start = pStart();
   return `<section class="weigh is-read" aria-label="독서"><div class="weigh-head"><h3>독서</h3><span>${esc(book.title)}</span></div>
-    <div class="weigh-row"><span class="weigh-val"><span id="pVal">${start}</span><small>쪽${book.pages ? ' / ' + book.pages : ''}</small></span>
+    <div class="weigh-row"><span class="weigh-val"><span id="pVal">${start}</span><small>${book.pages ? ' / ' + book.pages : ''}쪽</small></span>
       <div class="steps"><button class="step" data-act="rStep" data-d="-1" aria-label="1쪽 내리기">${icon('minus')}</button><button class="step" data-act="rStep" data-d="1" aria-label="1쪽 올리기">${icon('plus')}</button></div></div>
-    ${rulerHtml('pg', start, before, '읽은 쪽')}
-    <div class="actions"><button class="btn btn-line" data-act="rSave">저장</button><button class="btn btn-quiet" data-act="rCancel">취소</button></div></section>`;
+    ${rulerHtml('pg', start, p.prev, '읽은 쪽')}
+    <div class="actions"><button class="btn btn-line" data-act="rSave">저장</button>${book.pages ? '' : `<button class="btn btn-quiet" data-act="rDone">다 읽음</button>`}<button class="btn btn-quiet" data-act="rCancel">취소</button></div></section>`;
 }
 function checksBlock(day) {
   const cur = day ? day.checks : {};
@@ -932,7 +986,7 @@ function composer(T, sealed) {
   h += `</section><section class="sec"><div class="sec-head"><h3>확률</h3></div>
     <div class="odds" role="group" aria-label="내일 해낼 확률">${PROBS.map(x => `<button class="odd ${p === x ? 'is-on' : ''}" data-act="prob" data-p="${x}" aria-pressed="${p === x}" aria-label="${x}%">${x}</button>`).join('')}</div>
     <p class="payoff"><span>성공 <b>${signed(points({ prob: p, verdict: 'done' }))}</b></span><span>실패 <b>${signed(points({ prob: p, verdict: 'fail' }))}</b></span></p>
-    ${ui.note ? `<div class="note-in">${input('msg', '봉투에 넣을 메모', 60)}</div>` : `<button class="add" data-act="note">${icon('plus')}메모 추가</button>`}
+    ${ui.note ? `<div class="note-in">${input('msg', '봉투에 넣을 한마디', 60)}</div>` : `<button class="add" data-act="note">${icon('plus')}한마디 추가</button>`}
     <button class="btn btn-primary btn-block" data-act="seal" ${ready ? '' : 'disabled'}>봉인</button>
     ${sealed ? `<button class="link center" data-act="resealCancel">취소</button>` : ''}</section>`;
   return h;
@@ -972,7 +1026,7 @@ function viewBook(T) {
     if (d.slice(0, 4) !== year) { year = d.slice(0, 4); rows += `<li class="log-year">${year}년</li>`; }
     const hidden = e && !e.peekedOn && !e.verdict; // 아직 열지 않은 봉투의 내용은 여기서도 가린다
     const sub = (e && e.verdict ? `<span>${mark(e.verdict)}${VERDICT[e.verdict].label}</span>` : e && !hidden ? `<span>${e.prob}%에 걸고 대기</span>` : '')
-      + (day && day.weight != null ? `<span>${day.weight.toFixed(1)}kg</span>` : '') + (rlog.by[d] ? `<span>독서 ${rlog.by[d]}쪽</span>` : '') + (names.length ? `<span>${esc(names.join(' '))}</span>` : '');
+      + (day && day.weight != null ? `<span>${day.weight.toFixed(1)}kg</span>` : '') + (rlog.by[d] ? `<span>독서 ${rlog.by[d]}쪽</span>` : '') + names.map(x => `<span>${esc(x)}</span>`).join('');
     rows += `<li class="log-row"><span class="log-d">${md(d)}<span>${DOW[parse(d).getDay()]}</span></span>
       <div class="log-m"><p class="${e ? '' : 'is-none'}">${e ? (hidden ? '열지 않은 봉투' : esc(e.challenge.text)) : '봉투 없음'}</p>${sub ? `<div class="log-s">${sub}</div>` : ''}</div>
       ${e && e.verdict ? `<b class="log-p ${points(e) < 0 ? 'is-neg' : ''}">${signed(points(e))}</b>` : ''}</li>`;
@@ -1004,6 +1058,11 @@ function goalRow(year) {
   const g = S.goals['read-' + year];
   return `<div class="check-o" role="group" aria-label="${year}년 독서 목표">${GOALS.map(n => `<button class="opt ${g && g.books === n ? 'is-on' : ''}" data-act="goal" data-y="${year}" data-n="${n}" aria-pressed="${!!g && g.books === n}">${n}권</button>`).join('')}</div>`;
 }
+// 책 목록 한 줄: 제목, 작은 설명, 오른쪽에 되살리는 버튼과 삭제(두 번 눌러야 지워진다)
+function bookRow(b, note, act, label) {
+  const sure = ui.confirm === 'del:' + b.id;
+  return `<li class="memo has-two"><p>${esc(b.title)}</p><small>${note}</small><span class="memo-acts">${sure ? '' : `<button class="link" data-act="${act}" data-id="${esc(b.id)}">${label}</button>`}<button class="link ${sure ? 'is-sure' : ''}" data-act="bDel" data-id="${esc(b.id)}">${sure ? '한 번 더 누르면 삭제' : '삭제'}</button></span></li>`;
+}
 function viewRead(T) {
   const year = T.slice(0, 4), next = String(+year + 1), log = readLog(), book = activeBook(), ys = readYear(year, log), goal = S.goals['read-' + year];
   const yday = diffDays(year + '-01-01', T) + 1, pace = goal ? Math.floor(goal.books * yday / 365) : 0, dec = T.slice(5, 7) === '12'; // 12월에는 올해 목표를 묻지 않고 새해 목표만 묻는다
@@ -1012,18 +1071,20 @@ function viewRead(T) {
     ${goal ? `<div class="shelf" role="img" aria-label="목표 ${goal.books}권 중 ${ys.books.length}권">${Array.from({ length: goal.books }, (_, i) => `<i class="${i < ys.books.length ? 'on' : ''}"></i>`).join('')}</div>` : ''}
     <p class="plain">읽은 날 ${ys.days}일, ${ys.pages}쪽${goal && pace > 0 ? `<br>목표대로면 지금 ${pace}권` : ''}</p>
     ${ui.goalEdit || (!goal && !dec) ? `<p class="sub goal-q">올해 몇 권 읽을지 고르세요.</p>${goalRow(year)}` : ''}</section>`;
-  if (dec) h += `<section class="sec"><div class="sec-head"><h3>${next}년 목표</h3><span>1월 1일부터 셉니다</span></div>${goalRow(next)}</section>`; // 새해 목표는 12월부터 미리 정할 수 있다
+  if (dec) h += `<section class="sec"><div class="sec-head"><h3>${next}년 목표</h3><span>1월 1일부터 시작</span></div>${goalRow(next)}</section>`; // 새해 목표는 12월부터 미리 정할 수 있다
   h += `<section class="sec"><div class="sec-head"><h3>읽는 책</h3>${book && !ui.bookEdit ? `<button class="link" data-act="bEdit">${icon('pen')}고치기</button>` : ''}</div>`;
-  if (!book || ui.bookEdit) h += `<div class="own">${input('bTitle', '책 제목', 60)}<input class="field" type="text" inputmode="numeric" id="bPages" maxlength="4" placeholder="전체 쪽수 (몰라도 됨)" aria-label="전체 쪽수" value="${esc(draft.bPages || '')}" autocomplete="off" enterkeyhint="done">
+  const num = (id, ph, label) => `<input class="field" type="text" inputmode="numeric" id="${id}" maxlength="4" placeholder="${ph}" aria-label="${label}" value="${esc(draft[id] || '')}" autocomplete="off" enterkeyhint="done">`;
+  if (!book || ui.bookEdit) h += `<div class="own">${input('bTitle', '책 제목', 60)}${num('bPages', '전체 쪽수 (몰라도 됨)', '전체 쪽수')}${num('bFrom', '이미 읽은 쪽 (처음부터면 비워 두기)', '이미 읽은 쪽')}
       <div class="row"><button class="btn btn-line" data-act="bSave">${book ? '저장' : '읽기 시작'}</button>${book ? `<button class="btn btn-quiet" data-act="bEditCancel">취소</button>` : ''}</div></div>`;
-  else { const at = log.at[book.id] || 0;
+  else { const at = pageNow(book, T).at;
     h += `<p class="book-t">${esc(book.title)}</p>${book.pages ? `<div class="bar"><i style="width:${Math.min(100, Math.round(100 * at / book.pages))}%"></i></div>` : ''}
       <p class="sub">${at}${book.pages ? ' / ' + book.pages : ''}쪽, ${md(book.startedOn, T)} 시작</p>
-      <div class="row"><button class="btn btn-line" data-act="bFinish" data-id="${esc(book.id)}">다 읽음</button><button class="btn btn-quiet" data-act="bDrop" data-id="${esc(book.id)}">그만 읽기</button></div>
+      <div class="row"><button class="btn btn-line" data-act="bFinish" data-id="${esc(book.id)}">다 읽음</button><button class="btn btn-quiet" data-act="bShelve" data-id="${esc(book.id)}">덮어 두기</button></div>
       <p class="sub">어디까지 읽었는지는 오늘 탭의 독서 줄에서 적어요.</p>`; }
   h += `</section>`;
-  const done = Object.values(S.books).filter(b => !b.deleted && b.finishedOn).sort((a, b) => a.finishedOn < b.finishedOn ? 1 : -1);
-  if (done.length) h += `<section class="sec"><div class="sec-head"><h3>다 읽은 책</h3><span>${done.length}권</span></div><ul class="memos">${done.map(b => `<li class="memo"><p>${esc(b.title)}</p><small>${md(b.finishedOn, T)}${b.pages ? ', ' + b.pages + '쪽' : ''}</small><button class="link" data-act="bDel" data-id="${esc(b.id)}">삭제</button></li>`).join('')}</ul></section>`;
+  const shelved = shelvedBooks(), done = Object.values(S.books).filter(b => !b.deleted && b.finishedOn).sort((a, b) => a.finishedOn < b.finishedOn ? 1 : -1);
+  if (shelved.length) h += `<section class="sec"><div class="sec-head"><h3>덮어 둔 책</h3><span>${shelved.length}권</span></div><ul class="memos">${shelved.map(b => bookRow(b, (log.at[b.id] || 0) + (b.pages ? ' / ' + b.pages : '') + '쪽', 'bResume', '다시 읽기')).join('')}</ul></section>`;
+  if (done.length) h += `<section class="sec"><div class="sec-head"><h3>다 읽은 책</h3><span>${done.length}권</span></div><ul class="memos">${done.map(b => bookRow(b, md(b.finishedOn, T) + (b.pages ? ', ' + b.pages + '쪽' : ''), 'bUndo', '되돌리기')).join('')}</ul></section>`;
   return h;
 }
 
@@ -1059,17 +1120,18 @@ function viewMe(T) {
       <div class="strip-d" aria-hidden="true"><span>${md(addDays(T, -13))}</span><span>오늘</span></div></div></section>`;
   const fold = (k, label, note, body) => `<div class="fold"><button class="set" data-act="fold" data-k="${k}" aria-expanded="${ui.open === k}"><span>${label}</span>${note ? `<small>${note}</small>` : ''}${icon(ui.open === k ? 'up' : 'down')}</button>${ui.open === k ? `<div class="fold-b">${body}</div>` : ''}</div>`;
   const canShare = typeof navigator.share === 'function', rescue = !!rescueText();
+  const noFile = navigator.standalone === true; // 홈 화면에 추가한 아이폰 앱에서는 파일 저장 링크가 동작하지 않는다. 보내기와 복사로 충분하다.
   h += `<div class="settings">` + fold('cards', '내 미션', customs.length ? customs.length + '개' : '', `<p class="sub">기본 미션 ${CHALLENGES.length}개에 섞여 내일부터 나와요.</p>
       <div class="own">${input('cText', '미션 한 줄', 30, '새 미션')}<div class="check-o" role="group" aria-label="분류">${CATS.map(c => `<button class="opt ${(draft.cCat || CATS[0]) === c ? 'is-on' : ''}" data-act="cCat" data-c="${esc(c)}" aria-pressed="${(draft.cCat || CATS[0]) === c}">${esc(c)}</button>`).join('')}</div>
       <div class="row"><button class="btn btn-line" data-act="cAdd">추가</button></div></div>
-      ${customs.length ? `<ul class="memos">${customs.map(c => `<li class="memo"><p>${esc(c.text)}</p><small>${esc(c.cat)}</small><button class="link" data-act="cDel" data-id="${esc(c.id)}">삭제</button></li>`).join('')}</ul>` : ''}`)
+      ${customs.length ? `<ul class="memos">${customs.map(c => `<li class="memo"><p>${esc(c.text)}</p><small>${esc(c.cat)}</small><button class="link ${ui.confirm === 'del:' + c.id ? 'is-sure' : ''}" data-act="cDel" data-id="${esc(c.id)}">${ui.confirm === 'del:' + c.id ? '한 번 더 누르면 삭제' : '삭제'}</button></li>`).join('')}</ul>` : ''}`)
     + fold('backup', '백업', age == null ? '안 함' : age === 0 ? '오늘' : age + '일 전', `<p class="sub">기록은 이 기기에만 있어요. 다른 기기로 옮기려면 복사해서 그쪽에 붙여 넣으세요.</p>
-      <div class="row"><button class="btn btn-line" data-act="copyBackup">백업 복사</button><button class="btn btn-line" data-act="download">파일로 저장</button>${canShare ? `<button class="btn btn-line" data-act="share">다른 앱으로 보내기</button>` : ''}</div>
+      <div class="row"><button class="btn btn-line" data-act="copyBackup">백업 복사</button>${noFile ? '' : `<button class="btn btn-line" data-act="download">파일로 저장</button>`}${canShare ? `<button class="btn btn-line" data-act="share">다른 앱으로 보내기</button>` : ''}</div>
       <textarea class="field" id="importBox" aria-label="백업 붙여 넣기" placeholder="복사한 백업을 여기에 붙여 넣기">${esc(draft.importBox || '')}</textarea>
       <div class="row"><button class="btn btn-line" data-act="import">가져오기</button><button class="btn btn-line" data-act="pickFile">파일에서 가져오기</button></div>
-      ${rescue ? `<p class="sub">지우기 전이나 읽지 못한 기록의 보관본이 있어요. 복사해서 위 칸에 붙이면 되살릴 수 있어요.</p><div class="row"><button class="btn btn-line" data-act="copyRaw">보관본 복사</button></div>` : ''}`)
-    + fold('test', '날짜 테스트', '', `<p class="sub">내일 화면을 미리 볼 때만 쓰세요. 기록이 밀린 날짜로 남아요.</p>
-      <div class="row"><button class="btn btn-line" data-act="dbg" data-n="1">하루 뒤로</button><button class="btn btn-line" data-act="dbg" data-n="0">오늘로</button></div>`)
+      ${rescue ? `<p class="sub">지우기 전 기록이나 읽지 못한 원본을 보관하고 있어요. 복사해서 위 칸에 붙이면 읽을 수 있는 것만 되살아나요.</p><div class="row"><button class="btn btn-line" data-act="copyRaw">보관본 복사</button></div>` : ''}`)
+    + fold('test', '날짜 테스트', '', `<p class="sub">내일 화면을 미리 볼 때만 쓰세요. 그동안 누른 것은 옮긴 날짜로 저장돼요.</p>
+      <div class="row"><button class="btn btn-line" data-act="dbg" data-n="1">다음 날로</button><button class="btn btn-line" data-act="dbg" data-n="0">오늘로</button></div>`)
     + `</div><button class="set is-reset" data-act="reset">${ui.confirm === 'reset' ? '한 번 더 누르면 모든 기록 삭제' : '초기화'}</button>`;
   return h;
 }
@@ -1088,7 +1150,7 @@ function roll(el, from, to, show) {
 const wClamp = (v) => Math.min(W_MAX, Math.max(W_MIN, Math.round(v * 10) / 10));
 const wParse = (s) => { const v = parseFloat(String(s == null ? '' : s).replace(',', '.')); return v >= W_MIN && v <= W_MAX ? wClamp(v) : null; };
 function wStart(T) { if (draft.w != null) return draft.w; const day = S.days[T], last = lastWeight(T); return day && day.weight != null ? day.weight : last ? last.weight : 0; }
-function pStart() { if (draft.pg != null) return draft.pg; const b = activeBook(); return b ? readLog().at[b.id] || 0 : 0; }
+function pStart() { if (draft.pg != null) return draft.pg; const b = activeBook(); return b ? pageNow(b, today()).at : 0; }
 const RULERS = {
   w: { el: 'ruler', out: 'wVal', min: W_MIN, step: 0.1, digits: 1, unit: 'kg', max: () => W_MAX, start: () => wStart(today()) },
   pg: { el: 'pruler', out: 'pVal', min: 0, step: 1, digits: 0, unit: '쪽', max: () => { const b = activeBook(); return b && b.pages ? b.pages : P_MAX; }, start: pStart },
@@ -1106,6 +1168,13 @@ function initRulers() {
     r.scrollLeft = rulerAt(R, R.start());
     r.addEventListener('scroll', () => { const v = rulerClamp(R, R.min + Math.round(r.scrollLeft / W_PX) * R.step); if (v !== draft[key]) { draft[key] = v; rulerShow(R, v); } }, { passive: true });
     r.addEventListener('keydown', (e) => { const n = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -10, PageUp: 10 }[e.key]; if (!n) return; e.preventDefault(); rulerNudge(key, n); });
+    // 마우스: 휠을 굴리거나 잡아끌어서 옮긴다(터치는 브라우저의 스크롤이 맡는다)
+    let turned = 0, drag = null;
+    r.addEventListener('wheel', (e) => { e.preventDefault(); turned += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; const n = Math.trunc(turned / 30); if (n) { turned -= n * 30; rulerNudge(key, n); } }, { passive: false });
+    r.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' || e.button !== 0) return; drag = { x: e.clientX, left: r.scrollLeft }; try { r.setPointerCapture(e.pointerId); } catch (err) {} });
+    r.addEventListener('pointermove', (e) => { if (drag) r.scrollLeft = drag.left - (e.clientX - drag.x); });
+    const drop = () => { drag = null; };
+    r.addEventListener('pointerup', drop); r.addEventListener('pointercancel', drop);
   }
 }
 function rulerNudge(key, n) { // n칸 옮긴다
@@ -1115,8 +1184,18 @@ function rulerNudge(key, n) { // n칸 옮긴다
 }
 function closeWeight() { Object.assign(ui, { editWeight: false, typeWeight: false }); draft.w = null; draft.weight = null; }
 function saveDay(patch) {
-  const T = today(), old = S.days[T] || { id: T, weight: null, wSkip: false, checks: {}, read: null };
+  const T = today(), old = S.days[T] || { id: T, weight: null, wSkip: false, checks: {}, reads: {} };
   return put('days', Object.assign({}, old, patch));
+}
+// 오늘 이 책을 page쪽까지 읽었다고 적는다(같은 날 다른 책의 기록은 그대로 둔다)
+function logPage(book, page) { const day = S.days[today()]; saveDay({ reads: Object.assign({}, day && day.reads, { [book.id]: page }) }); }
+function finishBook(book) { put('books', Object.assign(book, { finishedOn: today(), paused: false, reopenedOn: null })); }
+function saveRead(finish) {
+  const book = activeBook(); if (!book) return;
+  const page = rulerClamp(RULERS.pg, pStart());
+  logPage(book, page); ui.editRead = false; draft.pg = null; buzz(10);
+  if (finish || (book.pages && page >= book.pages)) { finishBook(book); toast('다 읽었어요'); }
+  else toast('오늘 ' + (readLog().by[today()] || 0) + '쪽');
 }
 function addMemo(text, T) { return put('memos', { id: uid('memo'), createdOn: T, text, status: 'alive', reviews: [], nextReview: addDays(T, REVIEW_GAPS[0]) }); }
 function reviewMemo(id, action) {
@@ -1133,7 +1212,7 @@ async function copy(text, okMsg, isBackup) {
   catch (e) { draft.importBox = text; ui.tab = 'me'; ui.open = 'backup'; render(); toast('복사가 막혀 있어요. 아래 칸에서 직접 복사하세요.'); }
 }
 function doImport(text) {
-  try { const r = importBackup(text); draft.importBox = ''; toast((r.n ? r.n + '개 가져옴' : '새로 가져올 기록 없음') + (r.dropped ? ', ' + r.dropped + '개는 읽지 못함' : '')); }
+  try { const r = importBackup(text); draft.importBox = ''; toast((r.n ? r.n + '개 가져왔어요' : '새로 가져올 기록이 없어요') + (r.dropped ? '. ' + r.dropped + '개는 읽지 못했어요' : '')); }
   catch (e) { toast(e instanceof SyntaxError ? '온전한 백업이 아니에요. 처음부터 끝까지 복사했는지 확인하세요.' : e.message); }
   render();
 }
@@ -1167,7 +1246,8 @@ const ACTIONS = {
     if (v == null) { shake('weight'); toast(W_MIN + '에서 ' + W_MAX + ' 사이 숫자로 적어 주세요'); return false; }
     const last = lastWeight(T);
     saveDay({ weight: v, wSkip: false }); closeWeight();
-    toast(last ? '이전보다 ' + delta(Math.round((v - last.weight) * 10) / 10) + 'kg' : '저장했어요'); buzz(10);
+    const d = last ? Math.round((v - last.weight) * 10) / 10 : null;
+    toast(d == null ? '저장했어요' : d === 0 ? '이전과 같아요' : '이전보다 ' + delta(d) + 'kg'); buzz(10);
   },
   wSkip() { const day = S.days[today()]; if (!(day && (day.weight != null || day.wSkip))) saveDay({ wSkip: true }); closeWeight(); },
   check(b) {
@@ -1208,30 +1288,37 @@ const ACTIONS = {
   rEdit() { ui.editRead = true; draft.pg = null; },
   rStep(b) { rulerNudge('pg', +b.dataset.d); buzz(6); return false; },
   rCancel() { ui.editRead = false; draft.pg = null; },
-  rSave() {
-    const T = today(), book = activeBook(); if (!book) return;
-    const page = rulerClamp(RULERS.pg, pStart());
-    saveDay({ read: { book: book.id, page } }); ui.editRead = false; draft.pg = null; buzz(10);
-    if (book.pages && page >= book.pages) { book.finishedOn = T; put('books', book); toast('다 읽었어요'); }
-    else toast('오늘 ' + (readLog().by[T] || 0) + '쪽');
-  },
-  bEdit() { const b = activeBook(); if (!b) return; ui.bookEdit = true; draft.bTitle = b.title; draft.bPages = b.pages ? String(b.pages) : ''; },
-  bEditCancel() { ui.bookEdit = false; draft.bTitle = ''; draft.bPages = ''; },
+  rSave() { saveRead(false); },
+  rDone() { saveRead(true); }, // 전체 쪽수를 모르는 책: 쪽을 적으면서 바로 다 읽음으로
+  bEdit() { const b = activeBook(); if (!b) return; ui.bookEdit = true; draft.bTitle = b.title; draft.bPages = b.pages ? String(b.pages) : ''; draft.bFrom = b.startPage ? String(b.startPage) : ''; },
+  bEditCancel() { ui.bookEdit = false; draft.bTitle = ''; draft.bPages = ''; draft.bFrom = ''; },
   bSave() {
-    const title = val('bTitle'), raw = val('bPages'), n = raw ? Math.round(Number(raw)) : null;
+    const title = val('bTitle'), raw = val('bPages'), n = raw ? Math.round(Number(raw)) : null, rawFrom = val('bFrom'), from = rawFrom ? Math.round(Number(rawFrom)) : 0;
     if (!title) { shake('bTitle'); return false; }
     if (raw && !(n >= 1 && n <= P_MAX)) { shake('bPages'); toast('쪽수는 1에서 ' + P_MAX + ' 사이 숫자로 적어 주세요'); return false; }
+    if (rawFrom && !(from >= 0 && from <= (n || P_MAX))) { shake('bFrom'); toast('이미 읽은 쪽은 전체 쪽수보다 작게 적어 주세요'); return false; }
     const old = ui.bookEdit && activeBook();
-    put('books', old ? Object.assign(old, { title, pages: n }) : { id: uid('book'), title, pages: n, startedOn: today(), finishedOn: null, deleted: false });
-    ui.bookEdit = false; draft.bTitle = ''; draft.bPages = ''; draft.pg = null; toast(old ? '고쳤어요' : '오늘 탭의 독서 줄에서 쪽수를 적어요');
+    put('books', old ? Object.assign(old, { title, pages: n, startPage: from }) : { id: uid('book'), title, pages: n, startPage: from, startedOn: today(), paused: false, finishedOn: null, reopenedOn: null, deleted: false });
+    ui.bookEdit = false; draft.bTitle = ''; draft.bPages = ''; draft.bFrom = ''; draft.pg = null; toast(old ? '고쳤어요' : '시작했어요');
   },
-  bFinish(b) { const k = S.books[b.dataset.id]; if (!k) return; k.finishedOn = today(); put('books', k); ui.editRead = false; toast('다 읽었어요'); },
-  bDrop(b) { const k = S.books[b.dataset.id]; if (!k) return; k.deleted = true; put('books', k); ui.editRead = false; toast('목록에서 뺐어요'); },
-  bDel(b) { const k = S.books[b.dataset.id]; if (!k) return; k.deleted = true; put('books', k); },
-  goal(b) { const id = 'read-' + b.dataset.y, n = +b.dataset.n; if (!/^read-\d{4}$/.test(id) || !GOALS.includes(n)) return; put('goals', Object.assign(S.goals[id] || { id }, { books: n })); ui.goalEdit = false; buzz(6); },
+  // 다 읽음: 쪽수를 적어 오던 책이면 마지막 쪽까지 읽은 것으로 오늘 기록에 남긴다
+  bFinish(b) { const k = S.books[b.dataset.id]; if (!k) return; if (k.pages && pageNow(k, today()).at > 0) logPage(k, k.pages); finishBook(k); ui.editRead = false; draft.pg = null; toast('다 읽었어요'); },
+  bShelve(b) { const k = S.books[b.dataset.id]; if (!k) return; put('books', Object.assign(k, { paused: true })); ui.editRead = false; draft.pg = null; toast('덮어 뒀어요'); },
+  bResume(b) { // 읽는 책은 하나다: 지금 읽던 책은 덮어 둔다
+    const k = S.books[b.dataset.id]; if (!k) return;
+    for (const o of openBooks()) if (o !== k && !o.paused) put('books', Object.assign(o, { paused: true }));
+    put('books', Object.assign(k, { paused: false })); ui.editRead = false; draft.pg = null; toast('읽는 책으로 옮겼어요');
+  },
+  bUndo(b) { const k = S.books[b.dataset.id]; if (!k) return; put('books', Object.assign(k, { finishedOn: null, reopenedOn: today(), paused: !!activeBook() })); toast('다 읽음을 되돌렸어요'); },
+  bDel(b) { // 두 번 눌러야 지운다. 지운 책의 쪽수는 통계에서도 빠진다.
+    const k = S.books[b.dataset.id], sure = 'del:' + b.dataset.id; if (!k) return;
+    if (ui.confirm !== sure) { ui.confirm = sure; return; }
+    ui.confirm = null; put('books', Object.assign(k, { deleted: true })); toast('삭제했어요');
+  },
+  goal(b) { const id = 'read-' + b.dataset.y, n = +b.dataset.n; if (!/^read-\d{4}$/.test(id) || !GOALS.includes(n)) return; put('goals', Object.assign(S.goals[id] || { id }, { books: n })); ui.goalEdit = false; buzz(6); toast(b.dataset.y + '년 목표 ' + n + '권'); },
   goalEdit() { ui.goalEdit = true; },
   mAdd() { if (!val('memoNew')) { shake('memoNew'); return false; } addMemo(val('memoNew'), today()); draft.memoNew = ''; toast('저장했어요'); },
-  mKeep(b) { reviewMemo(b.dataset.id, 'keep'); },
+  mKeep(b) { reviewMemo(b.dataset.id, 'keep'); toast('남겼어요'); },
   mDrop(b) { reviewMemo(b.dataset.id, 'drop'); toast('버렸어요'); },
   mix() {
     const m = aliveMemos(); if (m.length < 2) return;
@@ -1247,7 +1334,11 @@ const ACTIONS = {
     put('custom', { id: uid('c'), cat: draft.cCat || CATS[0], text: val('cText'), createdOn: today(), deleted: false, deletedOn: null });
     draft.cText = ''; toast('추가했어요');
   },
-  cDel(b) { const c = S.custom[b.dataset.id]; if (c) { c.deleted = true; c.deletedOn = today(); put('custom', c); } },
+  cDel(b) { // 책 삭제와 같이 두 번 눌러야 지운다
+    const c = S.custom[b.dataset.id], sure = 'del:' + b.dataset.id; if (!c) return;
+    if (ui.confirm !== sure) { ui.confirm = sure; return; }
+    ui.confirm = null; c.deleted = true; c.deletedOn = today(); put('custom', c); toast('삭제했어요');
+  },
   copyBackup() { copy(backupText(), '복사했어요', true); return false; },
   copyRaw() { copy(rescueText(), '복사했어요'); return false; },
   download() {
@@ -1257,7 +1348,9 @@ const ACTIONS = {
       saver.save({ filename: name, data: text }).then(() => { markBackup(); toast('파일로 저장했어요'); render(); }, (e) => toast(e && e.code === 'declined' ? '저장하지 않았어요' : '파일 저장이 안 돼요. 백업 복사를 쓰세요'));
       return false;
     }
-    try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name; a.click(); markBackup(); toast('파일이 안 생기면 백업 복사를 쓰세요'); }
+    try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name; a.click();
+      if (!matchMedia('(pointer: coarse)').matches) markBackup(); // 터치 기기에서는 파일이 정말 생겼는지 알 수 없어서 백업한 것으로 치지 않는다
+      toast('파일이 안 생기면 백업 복사를 쓰세요'); }
     catch (e) { toast('여기서는 파일 저장이 안 돼요. 백업 복사를 쓰세요'); return false; }
   },
   share() { // 휴대폰의 공유 창으로 백업을 다른 앱(메모, 메신저, 파일)에 보낸다
@@ -1282,11 +1375,11 @@ const ACTIONS = {
   },
   startFresh() {
     if (ui.confirm !== 'fresh') { ui.confirm = 'fresh'; return; }
-    store.locked = null; S = emptyState(); save(true); ui.confirm = null; toast('새로 시작해요');
+    store.locked = null; S = emptyState(); save(true); ui.confirm = null; toast('새로 시작했어요');
   },
 };
 // 되돌리기 어려운 액션. 화면이 바뀐 직후(GUARD_MS 안)에는 받지 않는다: 같은 자리를 두 번 두드렸을 때 새로 나타난 버튼이 눌리는 것을 막는다.
-const GUARDED = ['judge', 'seal', 'reset', 'startFresh', 'mDrop', 'cDel', 'wSave', 'bFinish', 'bDrop', 'bDel'], GUARD_MS = 350;
+const GUARDED = ['judge', 'seal', 'reset', 'startFresh', 'mDrop', 'cDel', 'wSave', 'rDone', 'bFinish', 'bShelve', 'bResume', 'bUndo', 'bDel'], GUARD_MS = 350;
 // 자정을 넘기면 어제 고르던 것을 버리고 오늘 화면으로 돌아간다.
 function dayCheck() {
   const T = today(); if (ui.day === T) return false;
@@ -1296,8 +1389,8 @@ const actKey = (b) => JSON.stringify(b.dataset);
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled || !ACTIONS[b.dataset.act]) return;
   if (GUARDED.includes(b.dataset.act) && Date.now() - drawnAt < GUARD_MS) return;
-  if (b.dataset.act !== 'dbg' && dayCheck()) { render(); toast('날짜가 바뀌어 새로 그렸어요'); return; }
-  if (b.dataset.act !== 'reset' && b.dataset.act !== 'startFresh') ui.confirm = null; // 다른 것을 누르면 확인 대기를 푼다
+  if (b.dataset.act !== 'dbg' && dayCheck()) { render(); toast('날짜가 바뀌었어요. 확인하고 다시 누르세요'); return; }
+  if (!['reset', 'startFresh', 'bDel', 'cDel'].includes(b.dataset.act)) ui.confirm = null; // 다른 것을 누르면 확인 대기를 푼다
   const key = actKey(b); let out;
   try { out = ACTIONS[b.dataset.act](b); } catch (err) { console.error(err); toast('문제가 생겼어요: ' + err.message); }
   if (out === false) return;
@@ -1320,8 +1413,8 @@ document.addEventListener('change', (e) => {
   // 주의: 여기서 render()를 부르지 않는다. 입력칸에서 포커스가 빠질 때 다시 그리면 방금 누른 버튼의 클릭이 사라진다.
   if (e.target.id === 'importFile' && e.target.files[0]) { const f = e.target.files[0]; e.target.value = ''; f.text().then(doImport, () => toast('파일을 읽지 못했어요')); }
 });
-// Enter: 그 칸의 버튼을 누른 것으로 친다. 미션과 한마디 칸에서는 키보드만 닫는다(실수로 봉인되지 않게).
-const ENTER = { memoNew: 'mAdd', cText: 'cAdd', weight: 'wSave', bTitle: 'bSave', bPages: 'bSave' };
+// Enter: 아래 표에 있는 칸은 그 칸의 버튼을 누른 것으로 친다. 표에 없는 칸(직접 쓰는 미션 own, 봉투에 넣는 한마디 msg)은 키보드만 닫는다(실수로 봉인되지 않게).
+const ENTER = { memoNew: 'mAdd', cText: 'cAdd', weight: 'wSave', bTitle: 'bSave', bPages: 'bSave', bFrom: 'bSave' };
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter' || e.target.tagName !== 'INPUT' || e.isComposing || e.keyCode === 229) return;
   e.preventDefault();

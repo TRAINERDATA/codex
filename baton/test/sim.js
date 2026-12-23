@@ -4,7 +4,7 @@
 const { chromium } = require('playwright');
 const URL = process.argv[2] || 'http://localhost:8771/index.html';
 // 되돌리기 어려운 버튼은 화면이 바뀐 직후 350ms 동안 눌리지 않는다(app.js의 GUARDED). 그래서 누르기 전에 기다린다.
-const GUARDED = new Set(['judge', 'seal', 'reset', 'startFresh', 'mDrop', 'cDel', 'wSave', 'bFinish', 'bDrop', 'bDel']);
+const GUARDED = new Set(['judge', 'seal', 'reset', 'startFresh', 'mDrop', 'cDel', 'wSave', 'rDone', 'bFinish', 'bShelve', 'bResume', 'bUndo', 'bDel']);
 (async () => {
   const b = await chromium.launch();
   const errs = [];
@@ -87,9 +87,9 @@ const GUARDED = new Set(['judge', 'seal', 'reset', 'startFresh', 'mDrop', 'cDel'
     } else if (d === 1) {
       await act('rEdit'); expect(await has('#pruler'), 'page ruler'); expect(await ev(() => document.getElementById('pruler').getAttribute('aria-valuemax') === '120'), 'ruler ends at last page');
       await page(30); expect((await text('#pVal')) === '30', 'page readout'); await act('rStep', '[data-d="1"]'); await act('rStep', '[data-d="1"]');
-      await act('rSave'); expect(await ev(() => S.days[today()].read.page === 32 && readLog().by[today()] === 32), 'pages saved');
+      await act('rSave'); expect(await ev(() => Object.values(S.days[today()].reads).join() === '32' && readLog().by[today()] === 32), 'pages saved');
       expect((await text('[data-act="rEdit"]')).includes('+32'), 'row shows pages read today');
-      await act('rEdit'); await page(90); await act('rCancel'); expect(await ev(() => S.days[today()].read.page === 32), 'cancel keeps page');
+      await act('rEdit'); await page(90); await act('rCancel'); expect(await ev(() => Object.values(S.days[today()].reads).join() === '32'), 'cancel keeps page');
     } else if (d === 2) {
       await act('rEdit'); await page(50); await act('rSave'); expect(await ev(() => readLog().by[today()] === 18), 'pages are the difference');
       await act('rEdit'); await page(60); await act('rSave'); expect(await ev(() => readLog().by[today()] === 28), 'same-day correction');
@@ -138,6 +138,9 @@ const GUARDED = new Set(['judge', 'seal', 'reset', 'startFresh', 'mDrop', 'cDel'
       await p.fill('#cText', '내 미션'); await act('cCat', '[data-c="공부"]'); await act('cAdd');
       expect(before === await ev(() => JSON.stringify(dealCards(today(), 0))), 'custom mission re-dealt today');
       expect(await ev(() => Object.values(S.custom)[0].cat === '공부'), 'custom mission cat');
+      await p.fill('#cText', '지울 미션'); await act('cAdd'); const cid = await ev(() => Object.values(S.custom).find(c => c.text === '지울 미션').id);
+      await act('cDel', `[data-id="${cid}"]`); expect(await ev((id) => !S.custom[id].deleted, cid), 'first mission delete tap only asks');
+      await act('cDel', `[data-id="${cid}"]`); expect(await ev((id) => S.custom[id].deleted, cid) && (await text('#toast')) === '삭제했어요', 'second tap deletes the mission');
       await tab('memo'); await p.fill('#memoNew', '메모 하나 <script>x</script>'); await act('mAdd'); await p.fill('#memoNew', '메모 둘'); await p.press('#memoNew', 'Enter');
       expect(await ev(() => aliveMemos().length === 2), 'two memos');
       await act('mix'); expect(await has('.mix'), 'mix shown'); await act('mixSave'); expect(await ev(() => aliveMemos().length === 3), 'mix saved');
@@ -202,6 +205,59 @@ const GUARDED = new Set(['judge', 'seal', 'reset', 'startFresh', 'mDrop', 'cDel'
   const q3 = on(await mk()); await q3.p.goto(URL); await goDate(q3.p, '01-08', 1);
   expect(!(await q3.has('.nudge [data-act="goal"]')), 'no nudge after the first week'); await q3.tab('read'); expect(await q3.has(`[data-act="goal"][data-y="${Y1}"]`), 'read tab still asks');
 
+  /* ---------- 2-1. 책 여러 권: 덮어 두기, 다시 읽기, 되돌리기, 삭제 ---------- */
+  const m = on(await mk()); await m.p.goto(URL);
+  const pg = (n) => setRuler(m.p, 'pruler', n * 8);
+  const bid = (t) => m.ev((t) => Object.values(S.books).find(k => k.title === t).id, t);
+  await m.tab('read'); await m.p.fill('#bTitle', '가'); await m.p.fill('#bPages', '300'); await m.p.fill('#bFrom', '400'); await m.act('bSave');
+  expect(!(await m.ev(() => activeBook())), 'start page past the last page rejected');
+  await m.p.fill('#bFrom', '100'); await m.act('bSave'); expect((await m.text('#toast')) === '시작했어요', 'new book toast');
+  const A = await bid('가');
+  await m.tab('today'); expect((await m.text('[data-act="rEdit"]')).includes('100쪽'), 'starts from the page already read');
+  await m.act('rEdit'); expect((await m.text('.weigh.is-read .weigh-val')).replace(/\s/g, '') === '100/300쪽', 'ruler label'); await pg(130); await m.act('rSave');
+  expect((await m.text('#toast')) === '오늘 30쪽' && await m.ev(() => readLog().by[today()] === 30), 'pages before the app are not counted as today');
+  await m.tab('read'); await m.act('bShelve'); expect(!(await m.ev(() => activeBook())) && (await m.text('.memos')).includes('130 / 300쪽') && await m.has('#bTitle'), 'shelved book stays in sight');
+  await m.p.fill('#bTitle', '나'); await m.act('bSave'); const B = await bid('나');
+  await m.tab('today'); await m.act('rEdit'); await pg(20); await m.act('rSave');
+  expect(await m.ev(() => Object.keys(S.days[today()].reads).length === 2 && readLog().by[today()] === 50), 'two books on one day are both counted');
+  await m.tab('read'); await m.act('bResume', `[data-id="${A}"]`);
+  expect(await m.ev(([a, b]) => activeBook().id === a && S.books[b].paused && pageNow(S.books[a], today()).at === 130, [A, B]), 'resume keeps the page and shelves the other');
+  await m.tab('today'); expect((await m.text('[data-act="rEdit"]')).includes('130쪽') && (await m.text('[data-act="rEdit"]')).includes('+30'), 'row follows the resumed book');
+  await goDate(m.p, await m.ev(() => addDays(today(), 1).slice(5)), 0);
+  await m.act('rEdit'); await pg(150); await m.act('rSave'); expect(await m.ev(() => readLog().by[today()] === 20), 'resumed book counts only new pages');
+  await m.tab('read'); await m.act('bFinish'); expect(await m.ev((a) => S.books[a].finishedOn === today() && S.days[today()].reads[a] === 300 && readLog().by[today()] === 170, A), 'finish logs the last pages');
+  await m.act('bUndo', `[data-id="${A}"]`); expect(await m.ev((a) => !S.books[a].finishedOn && S.books[a].reopenedOn === today() && activeBook().id === a, A), 'finish can be undone');
+  // 되돌린 책을 옛 사본이 다시 '다 읽음'으로 만들지 않는다
+  await m.ev((a) => { importBackup(JSON.stringify({ schemaVersion: 1, books: { [a]: Object.assign({}, S.books[a], { finishedOn: today(), reopenedOn: null, updatedAt: 5 }) } })); }, A);
+  await m.p.reload(); expect(await m.ev((a) => !S.books[a].finishedOn, A), 'old finished copy overrode the undo');
+  // 삭제는 두 번 눌러야 한다
+  await m.tab('read'); await m.act('bDel', `[data-id="${B}"]`); expect(await m.ev((b) => !S.books[b].deleted, B) && (await m.text(`[data-act="bDel"][data-id="${B}"]`)) === '한 번 더 누르면 삭제', 'first delete tap only asks');
+  await m.tab('today'); await m.tab('read'); expect((await m.text(`[data-act="bDel"][data-id="${B}"]`)) === '삭제', 'leaving cancels the delete');
+  await m.act('bDel', `[data-id="${B}"]`); await m.act('bDel', `[data-id="${B}"]`);
+  expect(await m.ev((b) => S.books[b].deleted && Object.values(readLog().by).join() === '30,170', B) && (await m.text('#toast')) === '삭제했어요', 'second tap deletes and its pages leave the totals');
+  // 전체 쪽수를 모르는 책은 쪽을 적으면서 다 읽음으로
+  await m.act('bShelve'); await m.p.fill('#bTitle', '다'); await m.act('bSave'); const C = await bid('다');
+  await m.tab('today'); await m.act('rEdit'); await pg(40); await m.act('rDone');
+  expect(await m.ev((c) => S.books[c].finishedOn === today() && S.days[today()].reads[c] === 40, C), 'finish from the ruler for a book without a page count');
+  for (const w of [320, 390]) { await m.p.setViewportSize({ width: w, height: 800 }); await m.tab('read'); expect(await m.ev(() => document.documentElement.scrollWidth <= innerWidth), 'book lists overflow at ' + w); }
+  // 옛 모양(read 한 칸)은 reads로 옮겨지고, 두 기기의 책별 기록은 합쳐진다
+  await m.ev(() => { importBackup(JSON.stringify({ schemaVersion: 1, days: { '2019-05-05': { id: '2019-05-05', read: { book: 'kk', page: 7 }, updatedAt: 3 }, [today()]: { id: today(), reads: { other: 9 }, checks: {}, updatedAt: Date.now() + 1e9 } } })); });
+  expect(await m.ev(([a, c]) => S.days['2019-05-05'].reads.kk === 7 && !('read' in S.days['2019-05-05']) && S.days[today()].reads.other === 9 && S.days[today()].reads[a] === 300 && S.days[today()].reads[c] === 40, [A, C]), 'legacy read converted, per-book pages merged');
+  // 이 버전이 모르는 묶음은 지우지 않고 들고 다닌다
+  await m.ev(() => { importBackup(JSON.stringify({ schemaVersion: 1, habits: { h1: { id: 'h1', name: '옛', updatedAt: 5 }, h2: { id: 'h2', updatedAt: 1 } }, prefs: 'x', unread: { habits: { z: { id: 'z' } } } })); });
+  await m.ev(() => { importBackup(JSON.stringify({ schemaVersion: 1, habits: { h1: { id: 'h1', name: '새', updatedAt: 9 }, h2: { id: 'h2', name: '더 옛', updatedAt: 0 } } })); addMemo('저장 한 번', today()); });
+  await m.p.reload();
+  expect(await m.ev(() => { const d = JSON.parse(localStorage.getItem('baton.v1')), out = JSON.parse(backupText()); return d.habits.h1.name === '새' && !d.habits.h2.name && d.prefs === 'x' && d.unread.habits.z.id === 'z' && out.habits.h1.name === '새' && S.habits.h1.name === '새'; }), 'unknown collections are carried through save, reload and backup');
+  expect((await m.ev(() => { try { importBackup('{"schemaVersion":2}'); return ''; } catch (e) { return e.message; } })).includes('새 버전'), 'newer backup is refused with a reason');
+  // 마우스: 눈금을 휠과 끌기로 옮긴다
+  const dk = on(await mk({ viewport: { width: 1100, height: 800 } })); await dk.p.goto(URL);
+  await dk.p.fill('#weight', '80'); await dk.act('wSave'); await dk.act('wEdit'); await dk.p.waitForSelector('#ruler');
+  const box = await dk.p.$eval('#ruler', (r) => { const b = r.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; });
+  await dk.p.mouse.move(box.x, box.y); await dk.p.mouse.wheel(0, 90); await dk.p.waitForTimeout(150);
+  expect((await dk.text('#wVal')) === '80.3', 'wheel moves the ruler: ' + await dk.text('#wVal'));
+  await dk.p.mouse.down(); await dk.p.mouse.move(box.x - 80, box.y, { steps: 4 }); await dk.p.mouse.up(); await dk.p.waitForTimeout(150);
+  expect((await dk.text('#wVal')) === '81.3', 'mouse drag moves the ruler: ' + await dk.text('#wVal'));
+
   /* ---------- 3. 다른 기기로 옮기기, 병합 ---------- */
   const r = on(await mk()); const p2 = r.p; await p2.goto(URL);
   const imp = async (obj) => { await r.tab('me'); if (!(await r.has('#importBox'))) await r.act('fold', '[data-k="backup"]'); await p2.fill('#importBox', typeof obj === 'string' ? obj : JSON.stringify(obj)); await r.act('import'); return r.text('#toast'); };
@@ -213,17 +269,17 @@ const GUARDED = new Set(['judge', 'seal', 'reset', 'startFresh', 'mDrop', 'cDel'
     days: { '2020-01-02': { id: '2020-01-02', weight: 'abc', read: { book: '<b>', page: 5 }, checks: { dinner: '<b>', move: ['swim', 5, '<i>'], 'bad key': 'x' } } }, memos: { s: { id: 's', createdOn: '2020-01-01', text: 't', reviews: 'x' } }, custom: null,
     books: { k: { id: 'k', title: '<i>t</i>', pages: 'abc', startedOn: '2020-01-01' }, z: { id: 'z', title: '' } }, goals: { 'read-2020': { id: 'read-2020', books: 12 }, nope: { id: 'nope', books: 3 } } };
   console.log('odd records:', await imp(bad));
-  expect(await r.ev(() => S.envelopes['env-2020-01-02'].verdict === 'fail' && S.days['2020-01-02'].weight === null && S.days['2020-01-02'].read === null && S.days['2020-01-02'].checks.dinner === null && S.days['2020-01-02'].checks.move.join() === 'swim'
+  expect(await r.ev(() => S.envelopes['env-2020-01-02'].verdict === 'fail' && S.days['2020-01-02'].weight === null && Object.keys(S.days['2020-01-02'].reads).length === 0 && !('read' in S.days['2020-01-02']) && S.days['2020-01-02'].checks.dinner === null && S.days['2020-01-02'].checks.move.join() === 'swim'
     && S.books.k.pages === null && !S.books.z && S.goals['read-2020'].books === 12 && !S.goals.nope), 'odd records normalized');
   // 읽지 못한 레코드는 버리지 않고 그대로 들고 다닌다
   expect(await r.ev(() => { const d = JSON.parse(localStorage.getItem('baton.v1')), out = JSON.parse(backupText()); return d.unread.envelopes.x.sealedOn === 'nope' && d.unread.books.z.id === 'z' && d.unread.goals.nope.books === 3 && !('y' in d.unread.envelopes) && out.unread.envelopes.x.sealedOn === 'nope'; }), 'unread records are carried');
   await p2.reload(); expect(await r.ev(() => S.unread.envelopes.x.sealedOn === 'nope' && store.dropped === 0), 'unread survives reload without a new warning');
-  for (const t of ['today', 'book', 'read', 'memo', 'me']) { await r.tab(t); expect(!(await r.text('#app')).includes('그리지 못했어요'), 'crash after odd import on ' + t); }
+  for (const t of ['today', 'book', 'read', 'memo', 'me']) { await r.tab(t); expect(!(await r.text('#app')).includes('띄우지 못했어요'), 'crash after odd import on ' + t); }
   expect(!(await r.ev(() => document.body.innerHTML.includes('<img src=x') || document.body.innerHTML.includes('<i>t</i>'))), 'xss via imported text');
   // 한쪽에만 있는 체중, 체크, 독서가 합쳐진다
-  const day = await r.ev(() => Object.keys(S.days).filter(k => S.days[k].weight && S.days[k].read && k > '2021').pop());
+  const day = await r.ev(() => Object.keys(S.days).filter(k => S.days[k].weight && Object.keys(S.days[k].reads).length && k > '2021').pop());
   await imp({ schemaVersion: 1, days: { [day]: { id: day, weight: null, checks: { study: '60' }, updatedAt: Date.now() + 1e9 } } });
-  expect(await r.ev((d) => !!S.days[d].weight && !!S.days[d].read && S.days[d].checks.study === '60' && !!S.days[d].checks.dinner, day), 'day merge lost fields');
+  expect(await r.ev((d) => !!S.days[d].weight && Object.keys(S.days[d].reads).length === 1 && S.days[d].checks.study === '60' && !!S.days[d].checks.dinner, day), 'day merge lost fields');
   // 결과를 누르지 않은 더 새 사본이 결과를 지우지 않는다(다시 열어도)
   const envId = await r.ev(() => Object.values(S.envelopes).find(e => e.verdict && e.sealedOn > '2021').id);
   await imp(await r.ev((id) => JSON.stringify({ schemaVersion: 1, envelopes: { [id]: Object.assign({}, S.envelopes[id], { verdict: null, openedOn: null, updatedAt: Date.now() + 1e9 }) } }), envId));
@@ -249,7 +305,7 @@ const GUARDED = new Set(['judge', 'seal', 'reset', 'startFresh', 'mDrop', 'cDel'
   // 고르던 중에 날짜가 바뀌면 고르던 것을 버린다
   const p5 = await mk(); await p5.goto(URL); await p5.click('[data-act="pick"][data-i="0"]');
   await p5.evaluate(() => localStorage.setItem('baton.debugOffset', '1')); await p5.click('[data-act="prob"][data-p="50"]');
-  expect((await p5.textContent('#toast')).includes('날짜가 바뀌어'), 'rollover toast'); expect(await p5.evaluate(() => ui.prob === null && ui.sel === null), 'rollover reset');
+  expect((await p5.textContent('#toast')).includes('날짜가 바뀌었어요'), 'rollover toast'); expect(await p5.evaluate(() => ui.prob === null && ui.sel === null), 'rollover reset');
   // 새벽 4시 전은 전날이다
   const c7 = await b.newContext({ timezoneId: 'Asia/Seoul', serviceWorkers: 'block' });
   if (c7.clock) {
@@ -281,6 +337,8 @@ const GUARDED = new Set(['judge', 'seal', 'reset', 'startFresh', 'mDrop', 'cDel'
   const ready = await p8.evaluate(() => 'serviceWorker' in navigator ? Promise.race([navigator.serviceWorker.ready.then(() => true), new Promise(r => setTimeout(() => r(false), 5000))]) : false);
   if (ready) {
     await p8.reload(); await p8.waitForFunction(() => !!navigator.serviceWorker.controller);
+    const other = await c8.newPage(); await other.goto(URL.replace(/[^/]*$/, 'manifest.webmanifest')).catch(() => {}); await other.waitForTimeout(500); await other.close();
+    expect(await p8.evaluate(async () => { const c = await caches.open((await caches.keys()).find(k => k.startsWith('baton-'))); return (await (await c.match('index.html')).text()).includes('id="app"') && (await (await c.match('./')).text()).includes('id="app"'); }), 'opening another file replaced the saved page');
     await c8.setOffline(true); await p8.reload();
     expect((await p8.$$('#tabs .tab')).length === 5 && await p8.evaluate(() => document.fonts.ready.then(() => document.fonts.check('16px Pretendard'))), 'opens offline with its font');
     await c8.setOffline(false);

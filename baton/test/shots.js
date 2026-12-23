@@ -30,14 +30,15 @@ require('fs').mkdirSync(OUT, { recursive: true });
   const P = [70, 50, 70, 90, 70, 50, 30, 70, 90, 70, 50, 70, 90, 30, 90, 70, 50, 70];
   let w = 80.0, pg = 0;
   S.books.b1 = { id: 'b1', title: '사피엔스', pages: 320, startedOn: day(-19), finishedOn: null, deleted: false, updatedAt: 1 };
+  S.books.b2 = { id: 'b2', title: '코스모스', pages: 584, startPage: 120, startedOn: day(-40), paused: true, finishedOn: null, deleted: false, updatedAt: 1 };
   S.books.b0 = { id: 'b0', title: '아침의 피아노', pages: 300, startedOn: day(-60), finishedOn: day(-22), deleted: false, updatedAt: 1 };
   S.goals['read-' + day(0).slice(0, 4)] = { id: 'read-' + day(0).slice(0, 4), books: 12, updatedAt: 1 };
   for (let i = 19; i >= 1; i--) {
     const d = day(-i), k = 19 - i;
     if (k !== 6 && k < 18) S.envelopes['env-' + d] = { id: 'env-' + d, sealedOn: day(-i - 1), opensOn: d, challenge: { id: 'x', cat: ['몸', '공부', '돈'][k % 3], text: M[k % M.length] }, prob: P[k], message: '', verdict: V[k], openedOn: d, peekedOn: d, updatedAt: 1 };
     w = Math.round((w - 0.1 - (k % 3 === 0 ? 0.2 : 0) + (k % 5 === 0 ? 0.3 : 0)) * 10) / 10;
-    const read = k % 4 === 3 ? null : { book: 'b1', page: (pg += 8 + (k % 3) * 9) };
-    S.days[d] = { id: d, weight: k % 7 === 5 ? null : w, wSkip: false, read, checks: { dinner: ['diet', 'half', 'full'][k % 3], move: k % 4 === 0 ? ['swim'] : ['swim', 'gym'], spend: ['zero', 'need', 'zero', 'impulse'][k % 4], study: ['none', '20', '60'][k % 3] }, updatedAt: 1 };
+    const reads = k % 4 === 3 ? {} : { b1: (pg += 8 + (k % 3) * 9) };
+    S.days[d] = { id: d, weight: k % 7 === 5 ? null : w, wSkip: false, reads, checks: { dinner: ['diet', 'half', 'full'][k % 3], move: k % 4 === 0 ? ['swim'] : ['swim', 'gym'], spend: ['zero', 'need', 'zero', 'impulse'][k % 4], study: ['none', '20', '60'][k % 3] }, updatedAt: 1 };
   }
   // 오늘 열 봉투
   S.envelopes['env-' + day(0)] = { id: 'env-' + day(0), sealedOn: day(-1), opensOn: day(0), challenge: { id: 'b03', cat: '몸', text: '회사 저녁 안 먹고 집에서 식단' }, prob: 70, message: '', verdict: null, openedOn: null, peekedOn: null, updatedAt: 1 };
