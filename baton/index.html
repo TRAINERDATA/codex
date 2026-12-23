@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>바통</title>
+<meta name="claude:search" content="밤에 내일 할 미션 하나와 해낼 확률을 골라 봉투에 봉인하고, 다음 날 아침에 열어 밤에 성공·절반·실패를 누르는 1인용 하루 미션 앱. 체중과 읽은 쪽수는 눈금을 밀어 적고, 저녁·운동·지출·공부는 한 번씩 눌러 남긴다. 검은 바탕에 아이보리 카드와 금박 봉인을 쓴 한국어 습관 기록, 독서 목표, 확률 내기 앱.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#121110">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="바통">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+/* 레이아웃: 무광 검정 위에 글자와 가는 선만 왼쪽 정렬로 한 줄기(최대 480px). 아이보리 미션 카드가 유일하게 밝은 면이자 유일한 상자다. 아래에 고정 탭 4개. */
+:root {
+  color-scheme: dark;
+
+  /* 색 6개 */
+  --ink: #121110;      /* 바탕. 무광 검정 */
+  --ink-2: #1F1D1A;    /* 눌린 것, 고른 칩 */
+  --bone: #E9E3D6;     /* 검정 위 글자 */
+  --mute: #9E978B;     /* 검정 위 보조 글자 */
+  --ivory: #EDE6D7;    /* 미션 카드. 유일한 밝은 면 */
+  --foil: #C9AD74;     /* 박. 봉인, 주 버튼, 고른 확률. 이 세 곳만 */
+
+  /* 위 6개에서 나온 값 */
+  --bone-2: #C6C0B4;                    /* 고르지 않은 선택지 글자 */
+  --line: rgb(233 227 214 / .11);
+  --line-2: rgb(233 227 214 / .24);
+  --env: #2A2723;                       /* 봉투 종이 */
+  --card-ink: #191714;
+  --card-mute: #625C50;                 /* 아이보리 위 보조 글자 */
+  --card-line: rgb(25 23 20 / .15);
+
+  /* 글자: Pretendard 하나. 글 7단, 숫자 4단 */
+  --font: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --t-2xs: 11px; --t-xs: 12px; --t-s: 13px; --t-m: 15px; --t-l: 17px; --t-xl: 20px; --t-2xl: 26px;
+  --n-m: 38px; --n-l: 44px; --n-xl: 64px; --n-2xl: 76px;
+
+  /* 간격 4pt, 모서리 */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 36px;
+  --gutter: 24px;
+  --r-paper: 3px;   /* 종이 */
+  --r-ctl: 10px;    /* 누르는 것 */
+  --tap: 44px;
+  --nav: 58px;
+
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --grain-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.1 -.42'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='.1'/%3E%3C/svg%3E");
+  --grain-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .16 0 0 0 0 .1 0 0 0 1.1 -.42'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E");
+}
+@media (max-width: 359px) { :root { --gutter: 18px; } }
+
+@font-face { font-family: "Pretendard"; font-weight: 300; src: url("fonts/Pretendard-Light.subset.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Pretendard"; font-weight: 400; src: url("fonts/Pretendard-Regular.subset.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Pretendard"; font-weight: 500; src: url("fonts/Pretendard-Medium.subset.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Pretendard"; font-weight: 600; src: url("fonts/Pretendard-SemiBold.subset.woff2") format("woff2"); font-display: swap; }
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html { background: var(--ink); -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--ink); color: var(--bone);
+  font-family: var(--font); font-size: var(--t-m); line-height: 1.45; letter-spacing: -.01em;
+  word-break: keep-all; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums;
+}
+button { font: inherit; color: inherit; letter-spacing: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; -webkit-tap-highlight-color: transparent; }
+ul, ol { list-style: none; padding: 0; }
+:focus-visible { outline: 2px solid var(--bone); outline-offset: 2px; }
+.card :focus-visible { outline-color: var(--card-ink); outline-offset: -3px; }
+.ic { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ── 화면 틀 ─────────────────────────────── */
+#app { display: flex; flex-direction: column; max-width: 480px; min-height: 100vh; min-height: 100dvh; margin: 0 auto;
+  padding: env(safe-area-inset-top, 0px) 0 calc(var(--nav) + max(env(safe-area-inset-bottom, 0px), 8px)); }
+.top { flex: none; display: flex; align-items: center; justify-content: space-between; height: 64px; padding: var(--s-2) var(--gutter) 0; }
+.top-date { font-size: var(--t-l); font-weight: 600; letter-spacing: -.02em; }
+.top-date span { font-weight: 500; color: var(--mute); }
+.top-date small { margin-left: var(--s-2); font-size: var(--t-xs); font-weight: 500; color: var(--mute); }
+.top-score { display: flex; align-items: center; gap: 10px; }
+.streak { display: flex; align-items: center; gap: 3px; }
+.streak i { width: 2px; height: 11px; border-radius: 1px; background: var(--line-2); }
+.streak i.on { background: var(--bone); }
+.score { font-size: var(--t-l); font-weight: 600; }
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; padding: var(--s-2) var(--gutter) 28px; }
+
+.tabs { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; background: var(--ink); border-top: 1px solid var(--line); padding-bottom: max(env(safe-area-inset-bottom, 0px), 8px); }
+#tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; max-width: 480px; height: var(--nav); margin: 0 auto; padding: 0 var(--s-3); }
+.tab { position: relative; display: grid; place-items: center; font-size: var(--t-m); font-weight: 500; color: var(--mute); }
+.tab.is-on { color: var(--bone); font-weight: 600; }
+.tab.is-on::before { content: ""; position: absolute; top: -1px; left: 50%; width: 22px; height: 1px; margin-left: -11px; background: var(--bone); }
+
+.notice { margin: 0 var(--gutter) var(--s-3); padding: 14px 0; border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); font-size: var(--t-s); color: var(--bone-2); }
+.notice b { display: block; margin-bottom: 2px; font-size: var(--t-m); color: var(--bone); }
+.notice .row { margin-top: var(--s-3); }
+
+/* ── 버튼과 입력 ─────────────────────────────── */
+.btn { display: inline-flex; align-items: center; justify-content: center; height: 56px; padding: 0 22px; border-radius: var(--r-ctl); font-size: var(--t-l); font-weight: 600; white-space: nowrap; }
+/* 주 버튼: 검정 종이에 박으로 찍은 테두리와 글자. 한 화면에 하나. */
+.btn-primary { color: var(--foil); background: rgb(201 173 116 / .12); box-shadow: inset 0 0 0 1px var(--foil); }
+.btn-primary:active { background: rgb(201 173 116 / .24); }
+.btn-primary:disabled { color: var(--mute); background: none; box-shadow: inset 0 0 0 1px var(--line-2); cursor: not-allowed; }
+.btn-line { height: 48px; padding: 0 18px; font-size: var(--t-m); font-weight: 500; box-shadow: inset 0 0 0 1px var(--line-2); }
+.btn-line:active { background: var(--ink-2); }
+.btn-quiet { height: 48px; padding: 0 var(--s-4); font-size: var(--t-m); font-weight: 500; color: var(--mute); }
+.btn-block { width: 100%; }
+.link { display: inline-flex; align-items: center; gap: 6px; height: var(--tap); padding: 0 var(--s-2); font-size: var(--t-s); font-weight: 500; color: var(--mute); }
+.link .ic { width: 13px; height: 13px; }
+.memo .link { min-width: var(--tap); justify-content: center; }
+.link:active { color: var(--bone); }
+.link.center { align-self: center; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.row > .field { flex: 1; min-width: 0; }
+.field { display: block; width: 100%; height: 52px; padding: 0 2px; border: 0; border-bottom: 1px solid var(--line-2); border-radius: 0; background: none; color: var(--bone); font: 400 16px/1.3 var(--font); letter-spacing: -.01em; -webkit-appearance: none; appearance: none; }
+.field::placeholder { color: var(--mute); opacity: .75; }
+.field:focus { outline: none; border-bottom-color: var(--bone); }
+textarea.field { height: 96px; padding: var(--s-3); border: 1px solid var(--line-2); border-radius: var(--r-ctl); font-size: 16px; resize: vertical; }
+textarea.field:focus { border-color: var(--bone); }
+.shake { animation: shake .3s; }
+@keyframes shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(4px); } }
+
+/* 결과는 색이 아니라 모양으로 읽는다: 찬 원 성공, 반 원 절반, 빈 원 실패, 짧은 선 없음, 작은 점 대기 */
+.mk { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.mk-s { background: currentColor; }
+.mk-h { background: linear-gradient(90deg, currentColor 50%, transparent 50%); box-shadow: inset 0 0 0 1.25px currentColor; }
+.mk-f { box-shadow: inset 0 0 0 1.25px currentColor; }
+.mk-n { width: 8px; height: 1.5px; border-radius: 1px; background: currentColor; opacity: .45; }
+.mk-w { width: 4px; height: 4px; background: currentColor; opacity: .6; }
+
+/* ── 미션 카드: 유일한 밝은 면 ─────────────────────────────── */
+.card { position: relative; border-radius: var(--r-paper); background: var(--grain-dark), var(--ivory); color: var(--card-ink);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .6), 0 1.5px 0 #B9B1A0, 0 28px 44px -22px rgb(0 0 0 / .95); }
+.card-body { position: relative; padding: var(--s-5) var(--s-5) 26px; }
+.cat { display: flex; justify-content: space-between; gap: var(--s-3); font-size: var(--t-s); font-weight: 600; color: var(--card-mute); }
+.cat i { font-style: normal; font-weight: 500; }
+.mission { margin-top: 10px; font-size: var(--t-2xl); line-height: 1.3; font-weight: 600; letter-spacing: -.025em; text-wrap: balance; }
+.card-note { margin-top: 10px; font-size: var(--t-m); color: var(--card-mute); }
+.bet { display: flex; flex-direction: column; gap: var(--s-1); margin-top: 32px; }
+.bet dt { font-size: var(--t-s); font-weight: 500; color: var(--card-mute); }
+.bet dd { font-size: var(--n-l); line-height: 1; font-weight: 300; letter-spacing: -.035em; }
+.bet dd span { margin-left: 2px; font-size: .5em; font-weight: 400; letter-spacing: 0; }
+
+.result { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--card-line); }
+.result button { position: relative; display: grid; grid-template-columns: auto 1fr; align-items: center; align-content: center; gap: 2px var(--s-2); height: 78px; padding: 0 var(--s-2) 0 20px; }
+.result button:first-child { padding-left: var(--s-5); }
+.result button + button::before { content: ""; position: absolute; left: 0; top: 18px; bottom: 18px; width: 1px; background: var(--card-line); }
+.result button:active { background: rgb(25 23 20 / .07); }
+.result b { font-size: var(--t-l); font-weight: 600; }
+.result span { grid-column: 2; font-size: var(--t-m); color: var(--card-mute); }
+@media (max-width: 359px) { .result button, .result button:first-child { padding-left: 14px; } }
+
+/* 결과가 정해진 카드 */
+.card--done .card-body { padding-bottom: 20px; }
+.card--done .mission { font-size: var(--t-xl); }
+.card--done .bet { flex-direction: row; align-items: baseline; gap: var(--s-2); margin-top: var(--s-3); }
+.card--done .bet dd { font-size: var(--t-m); font-weight: 600; letter-spacing: -.01em; }
+.card--done .bet dd span { margin: 0; font-size: 1em; font-weight: 600; }
+.verdict { display: flex; align-items: center; gap: 14px; height: 68px; padding: 0 var(--s-3) 0 var(--s-5); border-top: 1px solid var(--card-line); }
+.verdict-k { display: inline-flex; align-items: center; gap: 9px; font-size: var(--t-xl); font-weight: 600; letter-spacing: -.02em; }
+.verdict-k .mk { width: 12px; height: 12px; }
+.verdict-p { font-size: var(--t-xl); font-weight: 400; }
+.undo { display: inline-flex; align-items: center; gap: 6px; height: var(--tap); margin-left: auto; padding: 0 var(--s-3); font-size: var(--t-s); font-weight: 500; color: var(--card-mute); }
+.undo .ic { width: 13px; height: 13px; }
+
+/* ── 체중: 눈금을 밀거나 −/+ ─────────────────────────────── */
+.weigh { margin-top: 48px; }
+.intro + .weigh { margin-top: var(--s-6); }
+.weigh-head { display: flex; align-items: baseline; justify-content: space-between; }
+.weigh-head h3 { font-size: var(--t-m); font-weight: 600; }
+.weigh-head span { font-size: var(--t-s); color: var(--mute); }
+.weigh-row { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 6px; }
+.weigh-val { display: flex; align-items: baseline; gap: 6px; font-size: var(--n-xl); line-height: 1.05; font-weight: 300; letter-spacing: -.04em; }
+.weigh-val small { font-size: var(--t-l); font-weight: 500; letter-spacing: 0; color: var(--mute); }
+.weigh-val .field { width: 148px; height: 68px; font-size: var(--n-l); font-weight: 300; letter-spacing: -.035em; }
+.steps { display: flex; gap: var(--s-2); padding-bottom: 9px; }
+.step { flex: none; display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: var(--r-ctl); box-shadow: inset 0 0 0 1px var(--line-2); color: var(--bone); }
+.step:active { background: var(--ink-2); }
+
+/* 눈금자: 화면 끝에서 끝까지. 옆으로 밀면 눈금이 움직이고 가운데 선은 그대로 있다. */
+.ruler-wrap { position: relative; margin: var(--s-2) calc(-1 * var(--gutter)) 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); }
+.ruler-wrap::after { content: ""; position: absolute; left: 50%; top: 4px; width: 2px; height: 34px; margin-left: -1px; border-radius: 1px; background: var(--bone); pointer-events: none; }
+.ruler { display: flex; height: 66px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.ruler::-webkit-scrollbar { display: none; }
+.ruler:focus-visible { outline-offset: -2px; }
+.ruler .sp { flex: 0 0 50%; }
+.ticks { position: relative; flex: none; height: 100%; background:
+  linear-gradient(90deg, rgb(233 227 214 / .7) 1px, transparent 1px) 0 14px / 80px 22px repeat-x,
+  linear-gradient(90deg, rgb(233 227 214 / .42) 1px, transparent 1px) 0 14px / 40px 15px repeat-x,
+  linear-gradient(90deg, var(--line-2) 1px, transparent 1px) 0 14px / 8px 9px repeat-x; }
+.ticks b { position: absolute; top: 43px; transform: translateX(-50%); font-size: var(--t-xs); font-weight: 500; color: var(--mute); }
+.ticks .prev { position: absolute; top: 3px; width: 7px; height: 7px; margin-left: -3px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--mute); }
+.actions { display: flex; gap: var(--s-1); margin-top: 14px; }
+.actions .btn-primary { flex: 1; }
+.actions .btn-quiet { height: 56px; }
+
+/* 접힌 체중과 체크 네 줄이 같은 두 칸 격자를 쓴다 */
+.wrow, .check { display: grid; grid-template-columns: 46px 1fr; align-items: center; gap: 0 var(--s-2); min-height: 52px; }
+.wrow { grid-template-columns: 46px 1fr auto; width: 100%; margin-top: 18px; }
+.wrow-k, .check-k { font-size: var(--t-m); font-weight: 500; color: var(--mute); }
+.wrow-v { padding-left: 4px; font-weight: 600; }
+.wrow-d { margin-left: var(--s-2); font-weight: 400; color: var(--mute); }
+.wrow .ic { color: var(--mute); }
+.wrow-v { display: flex; align-items: baseline; min-width: 0; }
+.wrow-v.is-dim { font-weight: 400; color: var(--mute); }
+.wrow-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; color: var(--bone-2); }
+.wrow-p { flex: none; margin-left: 10px; }
+.wrow + .wrow { margin-top: 0; }
+.weigh-head span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-left: var(--s-4); }
+.weigh.is-read { margin: var(--s-5) 0 var(--s-4); }
+.weigh.is-read .btn-line { flex: 1; height: 56px; font-size: var(--t-l); font-weight: 600; }
+.intro + .checks, .weigh + .checks { margin-top: var(--s-5); }
+.check-o { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-1); }
+.opt { height: 46px; padding: 0 2px; border-radius: var(--r-ctl); box-shadow: inset 0 0 0 1px var(--line); font-weight: 500; color: var(--mute); text-align: center; white-space: nowrap; }
+.opt:active { background: var(--ink-2); }
+.opt.is-on { background: var(--bone); box-shadow: none; color: var(--ink); font-weight: 600; }
+.check { padding: 3px 0; }
+@media (max-width: 359px) { .opt { font-size: var(--t-s); } }
+
+.sec { margin-top: var(--s-6); }
+.sec:first-child { margin-top: var(--s-2); }
+.sec-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: var(--tap); }
+.sec-head h2, .sec-head h3 { font-size: var(--t-m); font-weight: 600; }
+.sec-head > span { font-size: var(--t-s); color: var(--mute); }
+.links { display: flex; margin-right: calc(-1 * var(--s-2)); }
+.plain { margin-top: var(--s-3); color: var(--bone-2); }
+.sub { font-size: var(--t-s); color: var(--mute); }
+
+/* ── 내일 봉투 ─────────────────────────────── */
+.pick { display: grid; grid-template-columns: 30px 40px 1fr; align-items: center; width: 100%; min-height: 60px; padding: var(--s-2) 0; border-top: 1px solid var(--line); color: var(--bone-2); }
+.pick:last-child { border-bottom: 1px solid var(--line); }
+.pick-r { width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.25px var(--line-2); }
+.pick-c { font-size: var(--t-s); font-weight: 500; color: var(--mute); }
+.pick-t { font-size: var(--t-l); font-weight: 400; letter-spacing: -.02em; line-height: 1.35; }
+.pick.is-on { color: var(--bone); }
+.pick.is-on .pick-r { box-shadow: inset 0 0 0 1.25px var(--bone), inset 0 0 0 5px var(--ink), inset 0 0 0 9px var(--bone); }
+.pick.is-on .pick-t { font-weight: 600; }
+.own { display: grid; gap: var(--s-3); }
+
+/* 확률: 한 줄 눈금 위의 다섯 자리. 고른 자리만 박 */
+.odds { display: grid; grid-template-columns: repeat(5, 1fr); border-bottom: 1px solid var(--line-2); }
+.odd { position: relative; height: 68px; padding-bottom: var(--s-2); font-size: var(--t-xl); font-weight: 300; color: var(--mute); text-align: center; letter-spacing: -.02em; }
+.odd::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 1px; height: 6px; margin-left: -.5px; background: var(--line-2); }
+.odd.is-on { font-size: var(--n-m); font-weight: 400; color: var(--foil); letter-spacing: -.035em; }
+.odd.is-on::after { width: 2px; height: 12px; margin-left: -1px; background: var(--foil); }
+.payoff { display: flex; gap: 28px; margin-top: 14px; color: var(--mute); }
+.payoff b { margin-left: var(--s-1); font-size: var(--t-l); font-weight: 600; color: var(--bone); }
+.add { display: inline-flex; align-items: center; gap: var(--s-2); height: var(--tap); margin-top: 18px; font-weight: 500; color: var(--mute); }
+.add .ic { width: 14px; height: 14px; }
+.note-in { margin-top: 10px; }
+.add + .btn, .note-in + .btn { margin-top: 10px; }
+.note-in + .btn { margin-top: var(--s-5); }
+
+/* ── 봉투: 이 앱에서 단 하나 힘을 준 곳 ─────────────────────────────── */
+.hero { flex: 1; display: flex; flex-direction: column; align-items: center; }
+.hero-obj { display: flex; justify-content: center; width: 100%; margin-top: clamp(40px, 13vh, 132px); border-radius: 4px; }
+.hero-cap { margin: 30px 0 40px; font-size: var(--t-l); font-weight: 500; text-align: center; }
+.hero-go { width: 100%; margin-top: auto; }
+.hero.is-sealed { flex: none; margin-bottom: var(--s-6); }
+.hero.is-sealed .hero-obj { margin-top: 28px; }
+.hero.is-sealed .hero-cap { margin-bottom: 0; }
+
+.env { position: relative; width: 95.3%; aspect-ratio: 326 / 230; }
+.env.is-live { cursor: pointer; }
+.env-in, .env-front, .env-flapwrap { position: absolute; inset: 0; }
+/* 안감: 덮개가 넘어갈 때만 보이는 가는 박 줄무늬 */
+.env-in { border-radius: 4px; background: repeating-linear-gradient(135deg, rgb(201 173 116 / .1) 0 1px, transparent 1px 6px), #0B0A09; box-shadow: 0 34px 48px -26px #000, 0 2px 3px rgb(0 0 0 / .5); }
+.env-front { z-index: 3; border-radius: 4px; clip-path: polygon(0 0, 50% 51.5%, 100% 0, 100% 100%, 0 100%); background: var(--grain-light), var(--env); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .05); }
+.env-front svg, .flap-out svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; }
+.env-shade { stroke: #000; stroke-opacity: .55; stroke-width: 9; filter: blur(4px); transform: translateY(5px); transition: opacity .2s; }
+.env-seam { stroke: rgb(255 255 255 / .07); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.env-flapwrap { z-index: 4; perspective: 900px; perspective-origin: 50% 0; pointer-events: none; }
+.env-flap { position: absolute; left: 0; right: 0; top: 0; height: 57%; transform-origin: 50% 0; }
+.flap-out, .flap-in { position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 50% 100%); border-radius: 4px 4px 0 0; }
+.flap-out { background: var(--grain-light), linear-gradient(180deg, #34302B, #2E2A26); }
+.flap-in { opacity: 0; background: repeating-linear-gradient(45deg, rgb(201 173 116 / .1) 0 1px, transparent 1px 6px), #14120F; }
+.env-edge { stroke: rgb(255 255 255 / .17); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.env-seal { position: absolute; z-index: 6; left: 50%; top: 57%; width: 16%; height: auto; aspect-ratio: 1; overflow: visible; transform: translate(-50%, -54%); }
+.seal-face { fill: url(#foil); }
+.seal-hi { fill: none; stroke: #fff; stroke-opacity: .28; stroke-width: .6; }
+.seal-ring { fill: none; stroke: #4A3A17; stroke-opacity: .55; }
+.seal-n { font: 600 15px var(--font); letter-spacing: -.03em; fill: #3A2D11; }
+/* 밤에 봉인한 봉투는 박 없이 눌러 찍은 자국만. 박은 열 수 있는 아침에 돌아온다. */
+.env.is-night .seal-face { fill: #2E2A26; }
+.env.is-night .seal-hi { stroke-opacity: .1; }
+.env.is-night .seal-ring { stroke: #000; stroke-opacity: .5; }
+.env.is-night .seal-n { fill: rgb(233 227 214 / .34); }
+
+/* 봉투 안의 카드. 봉투 아래로는 잘린다. */
+.env-slot { position: absolute; z-index: 2; left: 3.5%; right: 3.5%; bottom: 1.5%; height: 230%; overflow: hidden; pointer-events: none; }
+.env-card { position: absolute; left: 0; right: 0; bottom: 0; height: 40%; border-radius: var(--r-paper); background: var(--grain-dark), var(--ivory); box-shadow: inset 0 1px 0 rgb(255 255 255 / .6); visibility: hidden; }
+
+/* 열기 (약 1초): 봉인이 꺼지고, 덮개가 넘어가 안감이 보이고, 카드가 올라온다. */
+.env-seal { transition: opacity .18s ease-in, transform .18s ease-in; }
+.env-flap { transition: transform .46s cubic-bezier(.5, 0, .25, 1) .1s; }
+.flap-out, .flap-in { transition: opacity 0s .29s; }
+.env-flapwrap { transition: z-index 0s .33s; }
+.hero-cap, .hero-go { transition: opacity .2s; }
+.env.is-opening .env-seal { opacity: 0; transform: translate(-50%, -54%) scale(.72); }
+.env.is-opening .env-shade { opacity: 0; }
+.env.is-opening .env-flap { transform: rotateX(180deg); }
+.env.is-opening .flap-out { opacity: 0; }
+.env.is-opening .flap-in { opacity: 1; }
+.env.is-opening .env-flapwrap { z-index: 1; }
+.env.is-opening .env-card { visibility: visible; transition: visibility 0s .3s; animation: card-draw .55s var(--ease) .42s both; }
+.hero.is-opening .hero-cap, .hero.is-opening .hero-go { opacity: 0; pointer-events: none; }
+@keyframes card-draw { to { transform: translateY(-58%); } }
+
+/* 봉인 뒤 */
+.sealed { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-4); width: 100%; margin-top: 30px; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.sealed-m { color: var(--bone-2); }
+.sealed-p { font-size: var(--t-l); font-weight: 600; }
+.hero-link { margin-top: 6px; }
+
+/* 처음, 오늘 화면 아래의 조용한 알림 */
+.intro h2 { font-size: var(--t-2xl); font-weight: 600; letter-spacing: -.025em; margin: var(--s-2) 0 var(--s-3); }
+.how li { display: grid; grid-template-columns: 46px 1fr; padding: 6px 0; color: var(--bone-2); }
+.how b { font-weight: 500; color: var(--mute); }
+.nudge { margin-top: var(--s-6); padding-top: var(--s-4); border-top: 1px solid var(--line); }
+.nudge-k { font-size: var(--t-s); color: var(--mute); }
+.nudge-t { margin-top: var(--s-1); }
+.nudge .row { margin-top: var(--s-3); }
+
+/* ── 기록 ─────────────────────────────── */
+.cal { margin-top: 6px; }
+.cal-row { display: grid; grid-template-columns: 46px repeat(7, 1fr); align-items: center; height: 40px; }
+.cal-dow { height: 28px; }
+.cal-dow span, .cal-w { font-size: var(--t-s); font-weight: 500; color: var(--mute); }
+.cal-w { font-size: var(--t-xs); }
+.cal-dow span { text-align: center; }
+.day { position: relative; display: grid; place-items: center; height: 40px; }
+.day .mk { width: 12px; height: 12px; }
+.day .mk-n { width: 8px; height: 1.5px; }
+.day .mk-w { width: 4px; height: 4px; }
+.day.is-today::before { content: ""; position: absolute; inset: 3px 4px; border-radius: var(--r-ctl); box-shadow: inset 0 0 0 1px var(--line-2); }
+.legend { display: flex; gap: 18px; margin-top: 14px; padding-left: 46px; font-size: var(--t-s); color: var(--mute); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend .mk { width: 9px; height: 9px; color: var(--bone); }
+.legend .mk-n { width: 8px; height: 1.5px; }
+
+.log { margin-top: 30px; border-bottom: 1px solid var(--line); }
+.log-row { display: grid; grid-template-columns: 62px 1fr auto; align-items: start; gap: 0 var(--s-2); padding: 15px 0 16px; border-top: 1px solid var(--line); }
+.log-year { padding: 22px 0 8px; border-top: 1px solid var(--line); font-size: var(--t-s); font-weight: 600; color: var(--mute); }
+.log-d { display: flex; gap: 5px; font-size: var(--t-s); line-height: 22px; font-weight: 500; color: var(--mute); }
+.log-m { min-width: 0; }
+.log-m p { line-height: 22px; font-weight: 500; text-wrap: balance; }
+.log-m p.is-none { font-weight: 400; color: var(--mute); }
+.log-s { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 5px; font-size: var(--t-s); color: var(--mute); }
+.log-s span { display: inline-flex; align-items: center; gap: 6px; }
+.log-s .mk { width: 9px; height: 9px; color: var(--bone); }
+.log-p { min-width: 40px; text-align: right; font-size: var(--t-l); line-height: 22px; font-weight: 500; }
+.log-p.is-neg { color: var(--mute); }
+.empty { margin-top: var(--s-6); color: var(--bone-2); }
+.empty .btn { margin-top: var(--s-4); }
+
+/* ── 메모 ─────────────────────────────── */
+.memo { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px var(--s-3); padding: 14px 0; border-top: 1px solid var(--line); }
+.memos { border-bottom: 1px solid var(--line); }
+.memo p { grid-column: 1; }
+.memo small { grid-column: 1; font-size: var(--t-s); color: var(--mute); }
+.memo .link { grid-column: 2; grid-row: 1 / span 2; margin-right: calc(-1 * var(--s-2)); }
+.memo.is-due .row { grid-column: 1 / -1; margin-top: var(--s-2); }
+.mix { margin-bottom: var(--s-3); border-bottom: 1px solid var(--line); }
+.mix p { padding: 12px 0; border-top: 1px solid var(--line); color: var(--bone-2); }
+.mix p.mix-c { color: var(--bone); font-weight: 600; }
+
+/* ── 나 ─────────────────────────────── */
+.total { display: flex; align-items: baseline; gap: 5px; margin-top: 18px; }
+.total-n { font-size: var(--n-2xl); line-height: 1; font-weight: 300; letter-spacing: -.045em; }
+.total-u { font-size: var(--t-xl); font-weight: 500; color: var(--mute); }
+.counts { display: flex; gap: 22px; margin-top: 14px; color: var(--mute); }
+.counts span { display: inline-flex; align-items: center; gap: 7px; }
+.counts .mk { color: var(--bone); }
+.counts b { font-weight: 600; color: var(--bone); }
+
+/* 확률 감각: 세로 눈금은 건 확률, 점은 실제. 둘 사이 굵은 선이 어긋난 만큼 */
+.sec-head > .key { display: inline-flex; align-items: center; gap: 6px; }
+.key i { flex: none; }
+.key .k-bet { width: 1px; height: 12px; background: var(--mute); }
+.key .k-act { width: 8px; height: 8px; margin-left: 8px; border-radius: 50%; background: var(--bone); }
+.calib-row { display: grid; grid-template-columns: 30px 1fr 46px 34px; align-items: center; height: 38px; }
+.calib-k { font-weight: 500; }
+.calib-t { position: relative; height: 100%; margin: 0 var(--s-2); }
+.calib-t::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--line); }
+.calib-bet { position: absolute; top: 50%; width: 1px; height: 14px; margin: -7px 0 0 -.5px; background: var(--mute); }
+.calib-gap { position: absolute; top: 50%; height: 2px; margin-top: -1px; background: rgb(233 227 214 / .38); }
+.calib-act { position: absolute; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--bone); }
+.calib-v { text-align: right; font-weight: 600; }
+.calib-n { text-align: right; font-size: var(--t-s); color: var(--mute); }
+.calib-row.is-empty .calib-k, .calib-row.is-empty .calib-v { font-weight: 400; color: var(--mute); }
+
+.wstats { display: flex; align-items: flex-end; gap: 22px; margin-top: 2px; }
+.wstat { display: flex; flex-direction: column; gap: 2px; font-size: var(--t-l); line-height: 1.2; font-weight: 500; color: var(--bone-2); }
+.wstat small { font-size: var(--t-s); font-weight: 500; color: var(--mute); }
+.wstat.is-now { font-size: var(--n-m); line-height: 1; font-weight: 300; letter-spacing: -.035em; color: var(--bone); }
+.wstat.is-now small { margin-bottom: var(--s-1); letter-spacing: -.01em; }
+.wstat.is-delta { margin-left: auto; font-weight: 600; color: var(--bone); }
+.wchart { display: block; width: 100%; height: auto; margin-top: 14px; overflow: visible; }
+.wc-grid { stroke: var(--line); stroke-width: 1; }
+.wc-lab { font: 500 11px var(--font); fill: var(--mute); }
+.wc-line { fill: none; stroke: var(--bone); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.wc-start { fill: var(--mute); }
+.wc-halo { fill: none; stroke: var(--bone); stroke-opacity: .28; stroke-width: 1; }
+.wc-now { fill: var(--bone); }
+
+/* 최근 14일: 막대가 길수록 잘한 날. 오른쪽 끝이 오늘 */
+.strip { display: grid; grid-template-columns: 46px 1fr; align-items: center; height: 30px; }
+.strip-k { font-size: var(--t-s); font-weight: 500; color: var(--mute); }
+.strip-c { display: grid; grid-template-columns: repeat(14, 1fr); gap: 3px; align-items: end; height: 16px; }
+.strip-c i { border-radius: 1px; background: var(--bone); }
+.c-a { height: 16px; }
+.c-b { height: 8px; opacity: .6; }
+.c-c { height: 2px; opacity: .4; }
+.c-n { height: 0; }
+.strip-d { display: flex; justify-content: space-between; margin: 4px 0 0 46px; font-size: var(--t-2xs); font-weight: 500; color: var(--mute); }
+
+.settings { margin-top: 44px; border-top: 1px solid var(--line); }
+.set { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); width: 100%; height: 56px; font-weight: 500; }
+.set small { margin-left: auto; font-size: var(--t-s); font-weight: 400; color: var(--mute); }
+.set .ic { color: var(--mute); }
+.fold { border-bottom: 1px solid var(--line); }
+.set.is-reset { margin-top: var(--s-6); justify-content: flex-start; font-size: var(--t-s); font-weight: 500; color: var(--mute); }
+.fold-b { display: grid; gap: var(--s-3); padding: 0 0 var(--s-5); }
+
+/* ── 독서 ─────────────────────────────── */
+.total-u { letter-spacing: -.01em; }
+.shelf { display: flex; flex-wrap: wrap; gap: 6px 5px; margin-top: var(--s-4); }
+.shelf i { width: 3px; height: 18px; border-radius: 1px; background: var(--line-2); }
+.shelf i.on { background: var(--bone); }
+.goal-q { margin: var(--s-4) 0 var(--s-2); }
+.book-t { font-size: var(--t-xl); line-height: 1.35; font-weight: 600; letter-spacing: -.02em; text-wrap: balance; }
+.bar { position: relative; height: 1px; margin: var(--s-4) 0 var(--s-2); background: var(--line-2); }
+.bar i { position: absolute; left: 0; top: -1px; height: 3px; border-radius: 1px; background: var(--bone); }
+.book-t + .sub { margin-top: var(--s-2); }
+.sec .sub + .row, .sec .row + .sub { margin-top: var(--s-3); }
+
+.toast { position: fixed; z-index: 30; left: 0; right: 0; bottom: calc(var(--nav) + max(env(safe-area-inset-bottom, 0px), 8px) + 14px); width: fit-content; max-width: min(400px, calc(100vw - 48px)); margin: 0 auto; padding: 11px 16px; border-radius: var(--r-ctl); background: var(--bone); color: var(--ink); font-size: var(--t-s); font-weight: 600; text-align: center; pointer-events: none; }
+[hidden] { display: none !important; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .card.fx-reveal { animation: reveal .5s var(--ease) both; }
+  .card.fx-verdict .verdict { animation: settle .35s var(--ease) both; }
+  .env.fx-seal .env-seal { animation: press .4s var(--ease) .05s both; }
+  @keyframes reveal { from { opacity: 0; transform: translateY(28px) scale(.97); } }
+  @keyframes settle { from { opacity: 0; transform: translateY(-6px); } }
+  @keyframes press { from { opacity: 0; transform: translate(-50%, -54%) scale(1.5); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <linearGradient id="foil" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#E9D7AC"/><stop offset=".34" stop-color="#CDB27A"/><stop offset=".6" stop-color="#A98C57"/><stop offset="1" stop-color="#D3B984"/></linearGradient>
+</defs></svg>
+<div id="app"></div>
+<nav class="tabs" aria-label="화면"><div id="tabs"></div></nav>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+<noscript><p style="padding:24px">자바스크립트를 켜야 쓸 수 있어요.</p></noscript>
+
+<script>
+/* =====================================================================
+   바통 (Baton)
+   밤에 내일 미션 하나를 고르고 해낼 확률을 걸어 봉인한다. 아침에 열고, 밤에 결과를 누른다.
+   먼저 README.md를 읽을 것. 이 파일의 구조:
+   1. CONTENT  : 미션, 체크 항목, 섞기 카드. 배열에 줄만 추가하면 된다.
+   2. STORE    : localStorage 'baton.v1' 한 키에 JSON 하나. 모든 레코드는 {id, updatedAt}.
+   3. DERIVED  : 점수, 연속, 통계. 저장하지 않고 원본 기록에서 매번 계산한다.
+   4. VIEWS    : 탭 5개(오늘/기록/독서/메모/통계). render()가 #app을 통째로 다시 그린다.
+   5. ACTIONS  : data-act="이름" 버튼 → ACTIONS[이름](버튼) → render().
+   원칙: 매일 쓰는 흐름에는 글자 입력이 없다. 글 쓰는 칸은 전부 선택 사항이다.
+   ===================================================================== */
+
+/* ---------- 1. CONTENT ---------- */
+const CATS = ['몸', '공부', '돈'];
+
+// 미션: [id, 분류, 문장]. id는 한 번 정하면 재사용하지 않는다(기록은 문구를 복사해 두므로 지워도 안전).
+const CHALLENGES = [
+  ['b01', '몸', '계단만 이용'], ['b02', '몸', '수영 마지막 100m 전속력'],
+  ['b03', '몸', '회사 저녁 안 먹고 집에서 식단'], ['b04', '몸', '회사 저녁 밥 반 공기만'],
+  ['b05', '몸', '분할 운동 마지막 세트까지'], ['b06', '몸', '헬스 후 유산소 15분'],
+  ['b07', '몸', '저녁 7시 이후 물만'], ['b08', '몸', '단 음료 0잔, 물 2리터'],
+  ['b09', '몸', '점심 밥 반만, 단백질 먼저'], ['b10', '몸', '간식과 야식 0번'],
+  ['b11', '몸', '식사 20분 이상 천천히'], ['b12', '몸', '먹은 것 사진 3장'],
+  ['b13', '몸', '10시 전 취침, 폰은 침대 밖'], ['b14', '몸', '헬스 한 종목 지난번보다 1회 더'],
+  ['b15', '몸', '아침 수영 출석'],
+  ['g01', '공부', '퇴근 후 책 20분'], ['g02', '공부', '아침 기사 하나 3줄 요약'],
+  ['g03', '공부', '아침 기사 모르는 용어 1개 찾기'], ['g04', '공부', '영어 10분'],
+  ['g05', '공부', '스크린타임 확인'], ['g06', '공부', '운동 세트 사이 SNS 금지'],
+  ['g07', '공부', '오늘 일에서 배운 것 1줄'], ['g08', '공부', '업무 문제 1건 원인과 조치 정리'],
+  ['g09', '공부', '쇼츠, 릴스 0분'], ['g10', '공부', '출퇴근길 강의 1개'],
+  ['g11', '공부', '공부할 주제 1개 정하기'], ['g12', '공부', '25분 집중 공부 1회'],
+  ['g13', '공부', '자기 전 내일 할 일 3개'], ['g14', '공부', '1년 뒤 이력서 한 줄 구상'],
+  ['g15', '공부', '낭비한 30분 찾아 내일 할 일 넣기'],
+  ['w01', '돈', '무지출 하루'], ['w02', '돈', '이번 달 카드값 확인'],
+  ['w03', '돈', '배달, 편의점 0번'], ['w04', '돈', '커피는 회사 것만'],
+  ['w05', '돈', '구독 1개 해지 검토'], ['w06', '돈', '주식 앱 하루 1번만'],
+  ['w07', '돈', '매매 전 이유 1줄'], ['w08', '돈', '5천 원 저축 계좌로'],
+  ['w09', '돈', '저축 목표 달성률 계산'], ['w10', '돈', '사고 싶은 것 24시간 보류'],
+  ['w11', '돈', '저녁은 냉장고 재료로만'], ['w12', '돈', '오늘 지출 총액 확인'],
+  ['w13', '돈', '보유 종목 공시 1건 읽기'], ['w14', '돈', '충동구매 1번 참기'],
+  ['w15', '돈', '안 쓰는 물건 1개 중고 등록'],
+].map(([id, cat, text]) => ({ id, cat, text }));
+
+// 하루 체크: 한 번씩 누르는 기록. options는 [id, 이름, 등급] 최대 3개. 등급은 통계의 막대 길이(2 좋음, 1 중간, 0 나쁨).
+// multi: true면 여러 개를 켤 수 있다. key와 id는 저장되므로 바꾸지 않는다(이름은 바꿔도 된다).
+const CHECKS = [
+  { key: 'dinner', label: '저녁', options: [['diet', '식단', 2], ['half', '반만 먹음', 1], ['full', '다 먹음', 0]] },
+  { key: 'move', label: '운동', multi: true, options: [['swim', '수영', 1], ['gym', '헬스', 1]] },
+  { key: 'spend', label: '지출', options: [['zero', '0원', 2], ['need', '필요한 것만', 1], ['impulse', '충동구매', 0]] },
+  { key: 'study', label: '공부', options: [['none', '안 함', 0], ['20', '20분', 1], ['60', '1시간 이상', 2]] },
+];
+// 메모 섞기에서 두 메모 옆에 놓는 한 줄
+const MIX_CARDS = ['반대로 하면', '10배로 키우면', '10분 안에 끝내려면', '운동에 적용하면', '내 업무 관점에서', '돈을 안 쓰고 하려면',
+  '하나를 빼면', '둘을 합치면', '매일 하려면', '이번 주말에 시작하려면', '숫자로 잰다면', '가장 쉬운 방법은'];
+const PROBS = [10, 30, 50, 70, 90];
+const VERDICT = { done: { label: '성공', o: 1 }, half: { label: '절반', o: 0.5 }, fail: { label: '실패', o: 0 } };
+const REVIEW_GAPS = [3, 7, 14, 30]; // 메모가 다시 나타나는 간격(일)
+const W_MIN = 30, W_MAX = 200, W_PX = 8; // 체중 눈금: 범위(kg), 눈금 한 칸(0.1kg, 독서는 1쪽)의 픽셀
+const P_MAX = 2000; // 책 한 권의 최대 쪽수. 전체 쪽수를 모르는 책의 눈금 끝이기도 하다.
+const GOALS = [6, 12, 24]; // 한 해 독서 목표로 고를 수 있는 권수
+const DAY_STARTS_AT = 4; // 새벽 4시 전은 전날로 친다. 자정을 넘겨 봉인해도 하루가 밀리지 않는다.
+const BACKUP_EVERY = 14; // 백업한 지 이만큼(일) 지나면 오늘 화면 아래에 알린다.
+
+/* ---------- 날짜와 난수 ---------- */
+const KEY = 'baton.v1', RESCUE_KEY = 'baton.rescue', DEBUG_KEY = 'baton.debugOffset', BACKUP_KEY = 'baton.backupOn', SCHEMA = 1;
+function debugOffset() { try { return parseInt(localStorage.getItem(DEBUG_KEY) || '0', 10) || 0; } catch (e) { return 0; } }
+const pad = (n) => String(n).padStart(2, '0');
+const fmt = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+function parse(ds) { const [y, m, d] = ds.split('-').map(Number); return new Date(y, m - 1, d, 12); }
+function addDays(ds, n) { const d = parse(ds); d.setDate(d.getDate() + n); return fmt(d); }
+function today() { return addDays(fmt(new Date(Date.now() - DAY_STARTS_AT * 36e5)), debugOffset()); } // 기기의 현지 날짜
+const dayNum = (ds) => Math.round(parse(ds).getTime() / 864e5);
+const diffDays = (a, b) => dayNum(b) - dayNum(a);
+const DOW = ['일', '월', '화', '수', '목', '금', '토'];
+const longDate = (ds) => { const d = parse(ds); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; };
+// 12.05 꼴. 올해가 아니면 25.12.05처럼 해를 붙인다.
+const md = (ds, T) => { const d = parse(ds); return (T && ds.slice(0, 4) !== T.slice(0, 4) ? ds.slice(2, 4) + '.' : '') + (d.getMonth() + 1) + '.' + pad(d.getDate()); };
+function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rng(seed) { let a = hash(seed); return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const pick = (arr, r) => arr[Math.floor(r() * arr.length)];
+
+/* ---------- 2. STORE ---------- */
+const COLLECTIONS = ['envelopes', 'days', 'memos', 'custom', 'books', 'goals'];
+// unread: 이 버전이 읽지 못한 레코드를 버리지 않고 그대로 들고 다니는 곳. 나중 버전이 다시 읽을 수 있다.
+const emptyState = () => ({ schemaVersion: SCHEMA, envelopes: {}, days: {}, memos: {}, custom: {}, books: {}, goals: {}, unread: {} });
+// blocked: 이 브라우저가 저장을 막는다. locked: 읽을 수 없는 기록이 있어서 덮어쓰지 않는다. dropped: 이번에 새로 읽지 못한 레코드 수.
+const store = { blocked: false, locked: null, dropped: 0, update: false }; // update: 새 버전을 받아 두었다
+const isDate = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
+const isId = (s) => typeof s === 'string' && /^[\w.:-]{1,80}$/.test(s);
+const str = (v, max) => typeof v === 'string' ? v.slice(0, max || 300) : '';
+const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+
+// 레코드 검사. 모양이 맞지 않으면 null. 모르는 필드는 그대로 둔다(새 버전이 더한 필드를 옛 버전이 지우지 않게).
+// 화면 코드는 여기를 통과한 모양만 믿는다. 필드를 더하면 여기에도 더한다.
+function clean(coll, r) {
+  if (!isObj(r) || !isId(r.id)) return null;
+  const out = Object.assign({}, r, { updatedAt: Number(r.updatedAt) || 0 });
+  if (coll === 'envelopes') {
+    if (!isDate(r.sealedOn) || !isDate(r.opensOn) || !isObj(r.challenge) || typeof r.challenge.text !== 'string' || !PROBS.includes(r.prob)) return null;
+    const v = r.verdict === 'betray' ? 'fail' : r.verdict; // 옛 이름
+    out.challenge = { id: str(r.challenge.id, 80), cat: str(r.challenge.cat, 20) || CATS[0], text: str(r.challenge.text) };
+    out.message = str(r.message);
+    out.verdict = VERDICT[v] ? v : null;
+    out.openedOn = out.verdict ? (isDate(r.openedOn) ? r.openedOn : r.opensOn) : null;
+    out.peekedOn = isDate(r.peekedOn) ? r.peekedOn : null;
+    return out;
+  }
+  if (coll === 'days') {
+    if (!isDate(r.id)) return null;
+    const w = Number(r.weight), checks = {};
+    if (isObj(r.checks)) for (const k of Object.keys(r.checks).slice(0, 40)) {
+      const v = r.checks[k]; if (!isId(k)) continue;
+      checks[k] = Array.isArray(v) ? v.filter(isId).slice(0, 12) : isId(v) ? v : null;
+    }
+    const read = isObj(r.read) && isId(r.read.book) && Number(r.read.page) >= 0 ? { book: r.read.book, page: Math.min(P_MAX, Math.round(Number(r.read.page))) } : null;
+    return Object.assign(out, { weight: w >= W_MIN && w <= W_MAX ? Math.round(w * 10) / 10 : null, wSkip: !!r.wSkip, checks, read });
+  }
+  if (coll === 'books') {
+    if (typeof r.title !== 'string' || !r.title.trim() || !isDate(r.startedOn)) return null;
+    const n = Math.round(Number(r.pages));
+    return Object.assign(out, { title: str(r.title, 60), pages: n >= 1 && n <= P_MAX ? n : null, finishedOn: isDate(r.finishedOn) ? r.finishedOn : null, deleted: !!r.deleted });
+  }
+  if (coll === 'goals') { // id는 'read-연도'
+    const n = Math.round(Number(r.books));
+    if (!/^read-\d{4}$/.test(r.id) || !(n >= 1 && n <= 365)) return null;
+    return Object.assign(out, { books: n });
+  }
+  if (coll === 'memos') {
+    if (!isDate(r.createdOn) || typeof r.text !== 'string' || !r.text.trim()) return null;
+    out.text = str(r.text); out.status = r.status === 'dropped' ? 'dropped' : 'alive';
+    out.reviews = (Array.isArray(r.reviews) ? r.reviews : []).filter(v => v && isDate(v.date) && ['keep', 'drop'].includes(v.action)).map(v => ({ date: v.date, action: v.action }));
+    out.nextReview = isDate(r.nextReview) ? r.nextReview : addDays(r.createdOn, REVIEW_GAPS[0]);
+    return out;
+  }
+  if (coll === 'custom') {
+    if (typeof r.text !== 'string' || !r.text.trim()) return null;
+    return Object.assign(out, { cat: str(r.cat, 20) || CATS[0], text: str(r.text), createdOn: isDate(r.createdOn) ? r.createdOn : '2000-01-01', deleted: !!r.deleted, deletedOn: isDate(r.deletedOn) ? r.deletedOn : null });
+  }
+  return null;
+}
+function normalize(raw) {
+  const st = emptyState(); let dropped = 0;
+  for (const c of COLLECTIONS) {
+    const src = raw && isObj(raw[c]) ? raw[c] : {}, held = raw && isObj(raw.unread) && isObj(raw.unread[c]) ? raw.unread[c] : {};
+    const take = (k, v, fresh) => {
+      const r = clean(c, v);
+      if (r) { if (!st[c][r.id] || st[c][r.id].updatedAt < r.updatedAt) st[c][r.id] = r; return; }
+      if (fresh) dropped++;
+      if (isObj(v) && Object.keys(st.unread[c] || {}).length < 500) (st.unread[c] = st.unread[c] || {})[k] = v; // 읽지 못해도 버리지 않는다
+    };
+    for (const k of Object.keys(held)) take(k, held[k], false);
+    for (const k of Object.keys(src)) take(k, src[k], true);
+  }
+  return { st, dropped };
+}
+// 디스크를 읽는다. null: 저장 불가. {bad}: 있지만 읽을 수 없다(절대 덮어쓰지 않는다).
+function readDisk() {
+  let raw;
+  try { raw = localStorage.getItem(KEY); } catch (e) { store.blocked = true; return null; }
+  if (raw == null) return { st: emptyState(), dropped: 0, raw: null };
+  let obj; try { obj = JSON.parse(raw); } catch (e) { return { bad: '저장된 기록이 깨져서 읽을 수 없어요.', raw }; }
+  if (!isObj(obj) || obj.schemaVersion !== SCHEMA)
+    return { bad: obj && obj.schemaVersion > SCHEMA ? '더 새 버전의 앱이 저장한 기록이에요. 이 버전은 손대지 않아요.' : '저장된 기록의 형식을 알 수 없어요.', raw };
+  return Object.assign(normalize(obj), { raw });
+}
+function keepRescue(raw) { try { if (raw) localStorage.setItem(RESCUE_KEY, raw); } catch (e) {} }
+function rescueText() { try { return localStorage.getItem(RESCUE_KEY) || ''; } catch (e) { return ''; } }
+function load() {
+  const d = readDisk();
+  if (!d) return emptyState();
+  if (d.bad) { store.locked = d.bad; keepRescue(d.raw); return emptyState(); }
+  if (d.dropped) { store.dropped = d.dropped; keepRescue(d.raw); }
+  return d.st;
+}
+let S = load();
+// 저장. 다른 탭이 그사이에 쓴 기록을 잃지 않도록 디스크와 먼저 합친다. force는 전부 지울 때만.
+function save(force) {
+  if (store.locked) return;
+  try {
+    if (!force) { const d = readDisk(); if (d && d.bad) { store.locked = d.bad; keepRescue(d.raw); return; } if (d && d.raw) absorb(d.st, false); }
+    localStorage.setItem(KEY, JSON.stringify(S));
+    store.blocked = false;
+  } catch (e) { store.blocked = true; }
+}
+function put(coll, rec) { rec.updatedAt = Math.max(Date.now(), (rec.updatedAt || 0) + 1); S[coll][rec.id] = rec; save(); return rec; }
+// 병합: 같은 id는 updatedAt이 큰 쪽이 이긴다. smart(백업 가져오기)일 때는 내용을 잃지 않게 한 번 더 본다.
+// smart로 고른 결과는 updatedAt을 양쪽보다 크게 해서, 뒤따르는 save()의 단순 병합이 결과를 되돌리지 못하게 한다.
+function mergeRecord(c, a, b, smart) {
+  const newer = b.updatedAt > a.updatedAt ? b : a, older = newer === a ? b : a;
+  if (!smart) return newer;
+  const bump = (rec, patch) => Object.assign({}, rec, patch, { updatedAt: newer.updatedAt + 1 });
+  if (c === 'days') { // 한쪽에만 있는 체중, 체크, 독서 기록을 살린다
+    const checks = Object.assign({}, older.checks), weight = newer.weight != null ? newer.weight : older.weight, read = newer.read || older.read;
+    for (const k of Object.keys(newer.checks)) if (newer.checks[k] != null || !(k in checks)) checks[k] = newer.checks[k];
+    if (weight === newer.weight && read === newer.read && JSON.stringify(checks) === JSON.stringify(newer.checks)) return newer;
+    return bump(newer, { weight, checks, read });
+  }
+  if (c === 'books' && !!a.finishedOn !== !!b.finishedOn) { // 다 읽었다고 적은 쪽이 남는다
+    const done = a.finishedOn ? a : b;
+    return done === newer ? newer : bump(done, {});
+  }
+  if (c === 'envelopes' && !!a.verdict !== !!b.verdict) { // 결과를 누른 쪽이 남는다
+    const judged = a.verdict ? a : b;
+    return judged === newer ? newer : bump(judged, {});
+  }
+  if (c === 'memos') { // 두 기기의 다시 보기 기록을 모두 남긴다
+    const key = (v) => v.date + '|' + v.action, seen = new Set(newer.reviews.map(key));
+    const extra = older.reviews.filter(v => !seen.has(key(v)));
+    if (!extra.length) return newer;
+    return bump(newer, { reviews: newer.reviews.concat(extra).sort((x, y) => x.date < y.date ? -1 : x.date > y.date ? 1 : 0),
+      status: newer.status === 'dropped' || older.status === 'dropped' ? 'dropped' : 'alive' });
+  }
+  return newer;
+}
+function absorb(other, smart) {
+  let n = 0;
+  for (const c of COLLECTIONS) {
+    for (const id of Object.keys(other[c])) {
+      const mine = S[c][id], merged = mine ? mergeRecord(c, mine, other[c][id], smart) : other[c][id];
+      if (merged !== mine) { S[c][id] = merged; n++; }
+    }
+    const held = other.unread && other.unread[c];
+    if (held) for (const k of Object.keys(held)) { S.unread[c] = S.unread[c] || {}; if (!(k in S.unread[c])) S.unread[c][k] = held[k]; }
+  }
+  return n;
+}
+function importBackup(text) {
+  const obj = JSON.parse(text);
+  if (!isObj(obj) || obj.schemaVersion !== SCHEMA) throw new Error('바통 백업이 아니에요.');
+  const { st, dropped } = normalize(obj), n = absorb(st, true);
+  save(); return { n, dropped };
+}
+const uid = (p) => p + '-' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+
+/* ---------- 3. DERIVED (저장하지 않는 계산값) ---------- */
+const envelopes = () => Object.values(S.envelopes);
+// 그날의 미션 풀: 기본 미션 + 그 전날까지 만든 내 미션. 오늘 미션을 더해도 오늘 나온 것은 바뀌지 않는다.
+function challengePool(ds) {
+  return CHALLENGES.concat(Object.values(S.custom).filter(c => c.createdOn < ds && (!c.deleted || (c.deletedOn && c.deletedOn >= ds))));
+}
+// 분류마다 하나. 날짜가 시드라서 같은 날 같은 풀이면 어느 기기에서나 같다. 분류에 미션이 없으면 전체에서 뽑는다.
+function dealCards(ds, reroll) {
+  const r = rng(ds + '#' + reroll), pool = challengePool(ds);
+  return CATS.map(cat => { const g = pool.filter(c => c.cat === cat); return pick(g.length ? g : pool, r); }).filter(Boolean);
+}
+// 점수: 예측 점수 c = 25 - 100 × (확률 - 결과)². 확신할수록 크게 따고 크게 잃는다.
+// 성공 = 10 + (c가 양수일 때만 c). 해내면 손해가 없다.
+// 실패 = c와 5 중 작은 쪽. 안 할 줄 알고 안 한 것은 맞혀도 5점까지.
+// 절반 = 성공과 실패의 가운데. 그래서 어느 확률에서나 성공 ≥ 절반 ≥ 실패.
+// 가장 좋은 수는 높게 걸고 해내는 것(90%: 성공 +34, 실패 -56).
+function points(e) {
+  if (!e.verdict || !VERDICT[e.verdict] || !e.prob) return 0;
+  const p = e.prob / 100;
+  const done = 10 + Math.max(0, 25 - 100 * (p - 1) * (p - 1));
+  const fail = Math.min(25 - 100 * p * p, 5);
+  return Math.round(e.verdict === 'done' ? done : e.verdict === 'fail' ? fail : (done + fail) / 2);
+}
+const signed = (n) => (n > 0 ? '+' : n < 0 ? '\u2212' : '') + Math.abs(n);
+const delta = (kg) => (kg > 0 ? '+' : kg < 0 ? '\u2212' : '') + Math.abs(kg).toFixed(1); // 체중 변화
+const totalScore = () => envelopes().reduce((s, e) => s + points(e), 0);
+const sealedOn = (ds) => envelopes().find(e => e.sealedOn === ds);
+function firstDay() { let f = null; for (const e of envelopes()) if (!f || e.sealedOn < f) f = e.sealedOn; for (const k of Object.keys(S.days)) if (!f || k < f) f = k; return f; }
+// 연속 3칸: 봉인한 날 +1, 빠진 날 -1. 0 아래로도 3 위로도 안 간다. 하루 빠져도 0으로 돌아가지 않는다.
+function streak(T) {
+  const f = firstDay(); if (!f) return 0;
+  const sealedDays = new Set(envelopes().map(e => e.sealedOn));
+  let lit = 0;
+  for (let d = f; d <= T; d = addDays(d, 1)) { if (sealedDays.has(d)) lit = Math.min(3, lit + 1); else if (d < T) lit = Math.max(0, lit - 1); }
+  return lit;
+}
+// 아직 결과를 누르지 않은 봉투 중 가장 오래된 것
+function pendingEnvelope(T) { return envelopes().filter(e => e.opensOn <= T && !e.verdict).sort((a, b) => a.opensOn < b.opensOn ? -1 : 1)[0]; }
+const judgedOn = (ds) => envelopes().filter(e => e.openedOn === ds).sort((a, b) => a.opensOn < b.opensOn ? 1 : -1)[0];
+const lastProb = () => { const e = envelopes().sort((a, b) => a.sealedOn < b.sealedOn ? 1 : -1)[0]; return e ? e.prob : null; };
+const weights = () => Object.values(S.days).filter(d => d.weight != null).sort((a, b) => a.id < b.id ? -1 : 1);
+const lastWeight = (before) => weights().filter(w => w.id < before).pop();
+function stats() {
+  const judged = envelopes().filter(e => e.verdict);
+  const by = (v) => judged.filter(e => e.verdict === v).length;
+  const calib = PROBS.map(p => { const g = judged.filter(e => e.prob === p); return { p, n: g.length, rate: g.length ? Math.round(100 * g.reduce((s, e) => s + VERDICT[e.verdict].o, 0) / g.length) : null }; });
+  return { judged: judged.length, done: by('done'), half: by('half'), fail: by('fail'), calib };
+}
+function calibLine() {
+  const hi = stats().calib.filter(c => c.p >= 70 && c.n), n = hi.reduce((a, c) => a + c.n, 0);
+  if (n < 3) return null;
+  return '70% 이상 건 날 성공률 ' + Math.round(hi.reduce((a, c) => a + c.rate * c.n, 0) / n) + '%';
+}
+const aliveMemos = () => Object.values(S.memos).filter(m => m.status === 'alive').sort((a, b) => a.createdOn < b.createdOn ? 1 : a.createdOn > b.createdOn ? -1 : b.updatedAt - a.updatedAt);
+const dueMemos = (T) => aliveMemos().filter(m => m.nextReview <= T).sort((a, b) => a.nextReview < b.nextReview ? -1 : 1);
+// 체크 한 칸의 등급: 2 좋음, 1 중간, 0 나쁨, null 기록 없음
+function checkGrade(c, v) {
+  if (c.multi) return Array.isArray(v) ? Math.min(2, v.filter(x => c.options.some(o => o[0] === x)).length) : null;
+  const o = c.options.find(x => x[0] === v); return o ? o[2] : null;
+}
+function checkNames(day) {
+  if (!day) return [];
+  return CHECKS.flatMap(c => { const v = day.checks[c.key]; return c.options.filter(o => c.multi ? Array.isArray(v) && v.includes(o[0]) : v === o[0]).map(o => o[1]); });
+}
+// 독서. 기록은 '어디까지 읽었나'(쪽)로 남기고, 그날 읽은 양은 그 책의 앞 기록과의 차이로 계산한다.
+const activeBook = () => Object.values(S.books).filter(b => !b.deleted && !b.finishedOn).sort((a, b) => a.startedOn < b.startedOn ? 1 : a.startedOn > b.startedOn ? -1 : b.updatedAt - a.updatedAt)[0];
+function readLog() { // { by: 날짜별 읽은 쪽수, at: 책별 현재 쪽 }
+  const at = {}, by = {};
+  for (const d of Object.values(S.days).filter(d => d.read).sort((a, b) => a.id < b.id ? -1 : 1)) { const r = d.read; by[d.id] = Math.max(0, r.page - (at[r.book] || 0)); at[r.book] = r.page; }
+  return { by, at };
+}
+function readYear(year, log) {
+  const days = Object.keys(log.by).filter(d => d.slice(0, 4) === year && log.by[d] > 0);
+  const books = Object.values(S.books).filter(b => !b.deleted && b.finishedOn && b.finishedOn.slice(0, 4) === year).sort((a, b) => a.finishedOn < b.finishedOn ? 1 : -1);
+  return { days: days.length, pages: days.reduce((n, d) => n + log.by[d], 0), books };
+}
+// 마지막 백업 뒤 지난 날수. 한 번도 안 했으면 null. 이 기기에만 저장한다(기록과 함께 옮겨 다니지 않는다).
+function backupAge(T) { try { const d = localStorage.getItem(BACKUP_KEY); return isDate(d) ? Math.max(0, diffDays(d, T)) : null; } catch (e) { return null; } }
+
+/* ---------- 4. VIEWS ---------- */
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = (id) => document.getElementById(id);
+const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// ui: 저장하지 않는 화면 상태. dayUi()는 날짜가 바뀌면 처음으로 돌아가는 것들. draft: 입력 중인 값(입력칸 id가 키).
+const dayUi = () => ({ sel: null, own: false, ownCat: CATS[0], prob: null, reroll: 0, note: false, reseal: false, editWeight: false, typeWeight: false, editRead: false, mix: null });
+const ui = Object.assign({ tab: 'today', day: today(), anim: null, confirm: null, open: null, more: 30, shownScore: null, bookEdit: false, goalEdit: false }, dayUi());
+const draft = {};
+const DAY_DRAFTS = ['w', 'pg', 'weight', 'own', 'msg'];
+let fx = null; // 이번 render에서만 재생할 애니메이션 이름
+let drawnAt = 0; // 마지막으로 화면을 그린 시각. 바로 뒤의 탭이 새 버튼에 떨어지는 것을 막는 데 쓴다.
+const val = (id) => String(draft[id] || '').trim();
+const input = (id, ph, max, label) => `<input class="field" type="text" id="${id}" maxlength="${max || 80}" placeholder="${esc(ph)}" aria-label="${esc(label || ph)}" value="${esc(draft[id] || '')}" autocomplete="off" enterkeyhint="done">`;
+const TABS = [['today', '오늘'], ['book', '기록'], ['read', '독서'], ['memo', '메모'], ['me', '통계']];
+const ICONS = { minus: '<path d="M3 8h10"/>', plus: '<path d="M3 8h10M8 3v10"/>', down: '<path d="m3 6 5 5 5-5"/>', up: '<path d="m3 10 5-5 5 5"/>', right: '<path d="m6 3 5 5-5 5"/>',
+  swap: '<path d="M3 6h10l-3-3M13 10H3l3 3"/>', pen: '<path d="m3 13 1-4 7-7 3 3-7 7z"/>', undo: '<path d="M6 3 3 6l3 3M3 6h6a4 4 0 0 1 0 8H7"/>' };
+const icon = (name) => `<svg class="ic" viewBox="0 0 16 16" aria-hidden="true">${ICONS[name]}</svg>`;
+// 결과 표시: s 성공, h 절반, f 실패, n 없음, w 대기. 색이 아니라 모양으로 구분한다.
+const MARK = { done: 's', half: 'h', fail: 'f' };
+const mark = (k) => `<i class="mk mk-${MARK[k] || k}" aria-hidden="true"></i>`;
+
+function render() {
+  try { draw(); }
+  catch (e) { // 화면을 그리다 죽어도 백업과 초기화 버튼은 남긴다
+    console.error(e);
+    $('app').innerHTML = `<div class="notice"><b>화면을 그리지 못했어요.</b>${esc(e.message)}<div class="row"><button class="btn btn-line" data-act="copyBackup">백업 복사</button><button class="btn btn-line" data-act="reset">${ui.confirm === 'reset' ? '한 번 더 누르면 삭제' : '초기화'}</button></div></div>`;
+  }
+  drawnAt = Date.now();
+}
+function draw() {
+  fx = ui.anim; ui.anim = null;
+  const T = today(), lit = streak(T), score = totalScore(), d = parse(T);
+  $('tabs').innerHTML = TABS.map(([k, n]) => `<button class="tab ${ui.tab === k ? 'is-on' : ''}" data-act="tab" data-tab="${k}" ${ui.tab === k ? 'aria-current="page"' : ''}>${n}</button>`).join('');
+  let h = `<header class="top"><p class="top-date">${d.getMonth() + 1}월 ${d.getDate()}일 <span>${DOW[d.getDay()]}</span>${debugOffset() ? `<small>테스트 +${debugOffset()}일</small>` : ''}</p>
+    <div class="top-score"><span class="streak" role="img" aria-label="연속 봉인 ${lit}칸, 최대 3칸">${[0, 1, 2].map(i => `<i class="${i < lit ? 'on' : ''}"></i>`).join('')}</span>
+    <span class="score"><span id="score" aria-label="점수 ${score}">${score}</span></span></div></header>`;
+  if (store.locked) h += `<div class="notice"><b>기록을 건드리지 않고 멈췄어요.</b>${esc(store.locked)} 원본은 그대로 있고, 지금 누르는 것은 저장되지 않아요.
+    <div class="row"><button class="btn btn-line" data-act="copyRaw">원본 복사</button><button class="btn btn-line" data-act="startFresh">${ui.confirm === 'fresh' ? '한 번 더 누르면 새로 시작' : '원본 보관하고 새로 시작'}</button></div></div>`;
+  else if (store.blocked) h += `<p class="notice">이 브라우저에서는 저장이 안 돼요. 닫기 전에 통계 탭에서 백업을 복사하세요.</p>`;
+  else if (store.dropped) h += `<p class="notice">읽지 못한 기록 ${store.dropped}개가 있어요. 지우지 않고 그대로 보관해요.</p>`;
+  if (store.update) h += `<div class="notice">새 버전을 받았어요.<div class="row"><button class="btn btn-line" data-act="reload">지금 적용</button></div></div>`;
+  $('app').innerHTML = h + `<main class="main">` + ({ today: viewToday, book: viewBook, read: viewRead, memo: viewMemo, me: viewMe }[ui.tab] || viewToday)(T) + `</main>`;
+  afterDraw(score);
+}
+function afterDraw(score) {
+  const el = $('score');
+  if (el && ui.shownScore != null && ui.shownScore !== score && !reducedMotion()) roll(el, ui.shownScore, score, String);
+  ui.shownScore = score;
+  const p = $('ptsNow'); if (p && fx === 'verdict' && !reducedMotion()) roll(p, 0, +p.dataset.to, signed);
+  initRulers();
+}
+
+/* 오늘 */
+function viewToday(T) {
+  const env = pendingEnvelope(T), day = S.days[T], sealed = sealedOn(T), judged = judgedOn(T);
+  if (env && !env.peekedOn) return stageEnvelope(env, T); // 아침: 봉투만 보인다
+  const sealedNow = sealed && !ui.reseal && !env, weighing = ui.editWeight || !(day && (day.weight != null || day.wSkip));
+  let h = '';
+  if (!envelopes().length) h += `<section class="intro"><h2>바통</h2><ol class="how">
+    <li><b>밤</b><span>내일 미션 하나, 확률 선택, 봉인</span></li><li><b>아침</b><span>봉투 열기, 체중</span></li><li><b>밤</b><span>결과 누르기, 다음 봉인</span></li></ol></section>`;
+  if (sealedNow) h += sealedBlock(sealed);
+  if (env) h += missionCard(env, T);
+  else if (judged) h += missionCard(judged, T);
+  h += weightBlock(T, day);
+  if (!(env && weighing)) h += readBlock(T, day) + checksBlock(day); // 아침에 체중을 재는 동안은 나머지를 숨겨 화면을 짧게 둔다
+  if (!env && !sealedNow) h += composer(T, sealed);
+  const memo = dueMemos(T)[0], age = backupAge(T), year = T.slice(0, 4);
+  if (T.slice(5) <= '01-07' && !S.goals['read-' + year]) h += `<section class="nudge"><p class="nudge-k">${year}년 독서 목표</p>${goalRow(year)}</section>`; // 새해 첫 주에만 묻는다
+  if (memo) h += `<section class="nudge"><p class="nudge-k">${diffDays(memo.createdOn, T)}일 전 메모</p><p class="nudge-t">${esc(memo.text)}</p>
+    <div class="row"><button class="btn btn-line" data-act="mKeep" data-id="${esc(memo.id)}">남기기</button><button class="btn btn-quiet" data-act="mDrop" data-id="${esc(memo.id)}">버리기</button></div></section>`;
+  else if (!store.locked && envelopes().length >= 5 && (age == null || age >= BACKUP_EVERY)) h += `<section class="nudge"><p class="nudge-k">${age == null ? '아직 백업한 적이 없어요' : '백업한 지 ' + age + '일 지났어요'}</p>
+    <div class="row"><button class="btn btn-line" data-act="copyBackup">백업 복사</button></div></section>`;
+  return h;
+}
+function envelopeArt(day, cls) {
+  return `<div class="env ${cls}" aria-hidden="true"><div class="env-in"></div><div class="env-slot"><div class="env-card"></div></div>
+    <div class="env-front"><svg viewBox="0 0 326 230" preserveAspectRatio="none"><path d="M0 0 163 131 326 0" class="env-shade"/><path d="M0 230 143 112M326 230 183 112" class="env-seam"/></svg></div>
+    <div class="env-flapwrap"><div class="env-flap"><div class="flap-in"></div><div class="flap-out"><svg viewBox="0 0 326 131" preserveAspectRatio="none"><path d="M0 0 163 131 326 0" class="env-edge"/></svg></div></div></div>
+    <svg class="env-seal" viewBox="0 0 52 52"><circle cx="26" cy="27" r="24" fill="#000" opacity=".45"/><circle cx="26" cy="26" r="24" class="seal-face"/><circle cx="26" cy="26" r="23" class="seal-hi"/>
+      <circle cx="26" cy="26" r="19" class="seal-ring" stroke-width="2" stroke-dasharray="1 1"/><circle cx="26" cy="26" r="16" class="seal-ring" stroke-width="1" stroke-opacity=".5"/>
+      <text x="26" y="31" text-anchor="middle" class="seal-n">${day}</text></svg></div>`;
+}
+function stageEnvelope(env, T) {
+  const late = diffDays(env.sealedOn, T);
+  return `<section class="hero"><div class="hero-obj" data-act="open">${envelopeArt(parse(env.opensOn).getDate(), 'is-live')}</div>
+    <p class="hero-cap">${late <= 1 ? '어젯밤 봉인' : esc(longDate(env.sealedOn)) + ' 봉인'}</p>
+    <button class="btn btn-primary hero-go" data-act="open">열기</button></section>`;
+}
+function missionCard(env, T) {
+  const v = env.verdict, p = points(env);
+  return `<article class="card ${v ? 'card--done' : ''} ${fx === 'reveal' ? 'fx-reveal' : ''} ${fx === 'verdict' ? 'fx-verdict' : ''}">
+    <div class="card-body"><span class="cat">${esc(env.challenge.cat)}${env.opensOn === T ? '' : `<i>${esc(longDate(env.opensOn))} 미션</i>`}</span>
+      <h2 class="mission">${esc(env.challenge.text)}</h2>
+      ${env.message ? `<p class="card-note">${esc(env.message)}</p>` : ''}
+      <dl class="bet"><dt>확률</dt><dd>${env.prob}<span>%</span></dd></dl></div>
+    ${v ? `<div class="verdict"><span class="verdict-k">${mark(v)}${VERDICT[v].label}</span><span class="verdict-p" id="ptsNow" data-to="${p}">${signed(p)}</span><button class="undo" data-act="unjudge" data-id="${esc(env.id)}">${icon('undo')}되돌리기</button></div>`
+      : `<div class="result" role="group" aria-label="결과">${Object.keys(VERDICT).map(k => { const n = points({ prob: env.prob, verdict: k });
+          return `<button data-act="judge" data-v="${k}" aria-label="${VERDICT[k].label}, ${signed(n)}점">${mark(k)}<b>${VERDICT[k].label}</b><span>${signed(n)}</span></button>`; }).join('')}</div>`}
+  </article>`;
+}
+function weightBlock(T, day) {
+  const last = lastWeight(T), has = day && day.weight != null;
+  if (!ui.editWeight && (has || (day && day.wSkip))) {
+    const d = has && last ? Math.round((day.weight - last.weight) * 10) / 10 : null;
+    return `<button class="wrow" data-act="wEdit" aria-label="체중 고치기"><span class="wrow-k">체중</span><span class="wrow-v">${has ? day.weight.toFixed(1) + 'kg' : '기록 안 함'}${d != null ? `<span class="wrow-d">${delta(d)}</span>` : ''}</span>${icon('down')}</button>`;
+  }
+  const typing = ui.typeWeight || (!weights().length && draft.w == null); // 첫 기록은 숫자로 한 번 적는다. 그다음부터는 눈금이다.
+  const start = wStart(T);
+  return `<section class="weigh" aria-label="체중"><div class="weigh-head"><h3>체중</h3>${last ? `<span>${diffDays(last.id, T) === 1 ? '어제' : '이전'} ${last.weight.toFixed(1)}</span>` : ''}</div>
+    <div class="weigh-row">${typing ? `<span class="weigh-val"><input class="field" type="text" inputmode="decimal" id="weight" maxlength="5" aria-label="체중" placeholder="00.0" value="${esc(draft.weight != null ? draft.weight : ui.typeWeight && start ? start.toFixed(1) : '')}" autocomplete="off" enterkeyhint="done"><small>kg</small></span>`
+        : `<button class="weigh-val" data-act="wType" aria-label="체중 ${start.toFixed(1)}kg, 눌러서 직접 입력"><span id="wVal">${start.toFixed(1)}</span><small>kg</small></button>
+      <div class="steps"><button class="step" data-act="wStep" data-d="-1" aria-label="0.1 내리기">${icon('minus')}</button><button class="step" data-act="wStep" data-d="1" aria-label="0.1 올리기">${icon('plus')}</button></div>`}</div>
+    ${typing ? '' : rulerHtml('w', start, last ? last.weight : null, '체중')}
+    <div class="actions"><button class="btn btn-primary" data-act="wSave">저장</button><button class="btn btn-quiet" data-act="wSkip">${has || (day && day.wSkip) ? '취소' : '건너뛰기'}</button></div></section>`;
+}
+// 눈금 한 줄. 체중과 독서가 같이 쓴다. 가운데 선 아래로 눈금이 지나가고, prev는 지난 기록 자리에 작은 고리로 남는다.
+function rulerHtml(key, value, prev, label) {
+  const R = RULERS[key], max = R.max(), n = Math.round((max - R.min) / R.step);
+  let labels = '';
+  for (let i = 0; i <= n; i += 10) labels += `<b style="left:${i * W_PX}px">${Math.round(R.min + i * R.step)}</b>`;
+  return `<div class="ruler-wrap"><div class="ruler" id="${R.el}" role="slider" tabindex="0" aria-label="${label}" aria-valuemin="${R.min}" aria-valuemax="${max}" aria-valuenow="${value.toFixed(R.digits)}" aria-valuetext="${value.toFixed(R.digits)}${R.unit}">
+    <i class="sp"></i><div class="ticks" style="width:${n * W_PX + 1}px">${labels}${prev != null ? `<i class="prev" style="left:${Math.round((prev - R.min) / R.step * W_PX)}px"></i>` : ''}</div><i class="sp"></i></div></div>`;
+}
+// 독서 한 줄: 누르면 쪽수 눈금이 열린다. 어디까지 읽었는지만 맞추면 그날 읽은 양은 계산된다.
+function readBlock(T, day) {
+  const book = activeBook();
+  if (!book) return `<button class="wrow" data-act="tab" data-tab="read"><span class="wrow-k">독서</span><span class="wrow-v is-dim">읽을 책 정하기</span>${icon('right')}</button>`;
+  const log = readLog(), at = log.at[book.id] || 0, mine = day && day.read && day.read.book === book.id;
+  if (!ui.editRead) return `<button class="wrow" data-act="rEdit" aria-label="독서 기록, ${esc(book.title)} ${at}쪽"><span class="wrow-k">독서</span><span class="wrow-v"><span class="wrow-t">${esc(book.title)}</span><span class="wrow-p">${at}쪽${mine ? `<span class="wrow-d">+${log.by[T]}</span>` : ''}</span></span>${icon('down')}</button>`;
+  const start = pStart(), before = mine ? at - log.by[T] : at;
+  return `<section class="weigh is-read" aria-label="독서"><div class="weigh-head"><h3>독서</h3><span>${esc(book.title)}</span></div>
+    <div class="weigh-row"><span class="weigh-val"><span id="pVal">${start}</span><small>쪽${book.pages ? ' / ' + book.pages : ''}</small></span>
+      <div class="steps"><button class="step" data-act="rStep" data-d="-1" aria-label="1쪽 내리기">${icon('minus')}</button><button class="step" data-act="rStep" data-d="1" aria-label="1쪽 올리기">${icon('plus')}</button></div></div>
+    ${rulerHtml('pg', start, before, '읽은 쪽')}
+    <div class="actions"><button class="btn btn-line" data-act="rSave">저장</button><button class="btn btn-quiet" data-act="rCancel">취소</button></div></section>`;
+}
+function checksBlock(day) {
+  const cur = day ? day.checks : {};
+  return `<div class="checks">${CHECKS.map(c => `<div class="check" role="group" aria-label="${esc(c.label)}"><span class="check-k">${esc(c.label)}</span><div class="check-o">${c.options.map(o => {
+    const on = c.multi ? Array.isArray(cur[c.key]) && cur[c.key].includes(o[0]) : cur[c.key] === o[0];
+    return `<button class="opt ${on ? 'is-on' : ''}" data-act="check" data-k="${c.key}" data-o="${o[0]}" aria-pressed="${on}">${esc(o[1])}</button>`; }).join('')}</div></div>`).join('')}</div>`;
+}
+// 고르지 않아도 미션 하나와 확률이 미리 골라져 있다(미션은 날마다 다른 분류, 확률은 지난번 것). 그대로 봉인해도 된다.
+const selNow = (T, cards) => ui.sel != null && cards[ui.sel] ? ui.sel : dayNum(T) % cards.length;
+const probNow = () => ui.prob || lastProb() || 50;
+function composer(T, sealed) {
+  const cards = dealCards(T, ui.reroll), sel = selNow(T, cards), p = probNow();
+  const ready = ui.own ? !!val('own') : !!cards[sel];
+  let h = `<section class="sec"><div class="sec-head"><h3>내일 미션</h3><div class="links">${ui.own ? '' : `<button class="link" data-act="reroll">${icon('swap')}다른 미션</button>`}<button class="link" data-act="own">${ui.own ? '목록에서 고르기' : icon('pen') + '직접 쓰기'}</button></div></div>`;
+  if (ui.own) h += `<div class="own">${input('own', '내일 할 일 하나', 30, '직접 쓰는 미션')}<div class="check-o" role="group" aria-label="분류">${CATS.map(c => `<button class="opt ${ui.ownCat === c ? 'is-on' : ''}" data-act="ownCat" data-c="${esc(c)}" aria-pressed="${ui.ownCat === c}">${esc(c)}</button>`).join('')}</div></div>`;
+  else h += `<div class="picks" role="group" aria-label="내일 미션">${cards.map((c, i) => `<button class="pick ${sel === i ? 'is-on' : ''}" data-act="pick" data-i="${i}" aria-pressed="${sel === i}"><i class="pick-r"></i><span class="pick-c">${esc(c.cat)}</span><span class="pick-t">${esc(c.text)}</span></button>`).join('')}</div>`;
+  h += `</section><section class="sec"><div class="sec-head"><h3>확률</h3></div>
+    <div class="odds" role="group" aria-label="내일 해낼 확률">${PROBS.map(x => `<button class="odd ${p === x ? 'is-on' : ''}" data-act="prob" data-p="${x}" aria-pressed="${p === x}" aria-label="${x}%">${x}</button>`).join('')}</div>
+    <p class="payoff"><span>성공 <b>${signed(points({ prob: p, verdict: 'done' }))}</b></span><span>실패 <b>${signed(points({ prob: p, verdict: 'fail' }))}</b></span></p>
+    ${ui.note ? `<div class="note-in">${input('msg', '봉투에 넣을 메모', 60)}</div>` : `<button class="add" data-act="note">${icon('plus')}메모 추가</button>`}
+    <button class="btn btn-primary btn-block" data-act="seal" ${ready ? '' : 'disabled'}>봉인</button>
+    ${sealed ? `<button class="link center" data-act="resealCancel">취소</button>` : ''}</section>`;
+  return h;
+}
+function sealedBlock(env) {
+  const editable = !env.peekedOn && env.sealedOn === today();
+  return `<section class="hero is-sealed"><div class="hero-obj">${envelopeArt(parse(env.opensOn).getDate(), 'is-night' + (fx === 'sealed' ? ' fx-seal' : ''))}</div>
+    <p class="hero-cap">내일 아침에 열림</p>
+    <div class="sealed"><p class="sealed-m">${esc(env.challenge.text)}</p><b class="sealed-p">${env.prob}%</b></div>
+    ${editable ? `<button class="link hero-link" data-act="reseal">${icon('undo')}다시 고르기</button>` : ''}</section>`;
+}
+
+/* 기록 */
+function viewBook(T) {
+  const f = firstDay();
+  if (!f) return `<section class="empty"><p>첫 봉투를 봉인하면 여기에 쌓여요.</p><button class="btn btn-line" data-act="tab" data-tab="today">오늘로</button></section>`;
+  const monday = (ds) => addDays(ds, -((parse(ds).getDay() + 6) % 7));
+  const s = stats(), lastMon = monday(T), weeks = Math.max(1, Math.min(5, diffDays(monday(f), lastMon) / 7 + 1));
+  const firstOpen = envelopes().reduce((m, e) => !m || e.opensOn < m ? e.opensOn : m, null);
+  let cal = '';
+  for (let w = weeks - 1; w >= 0; w--) {
+    const mon = addDays(lastMon, -7 * w);
+    cal += `<div class="cal-row"><span class="cal-w">${md(mon)}</span>`;
+    for (let i = 0; i < 7; i++) {
+      const d = addDays(mon, i), e = S.envelopes['env-' + d];
+      const k = d > T || !firstOpen || d < firstOpen ? '' : e ? (e.verdict ? MARK[e.verdict] : 'w') : 'n';
+      cal += `<span class="day ${d === T ? 'is-today' : ''}">${k ? `<i class="mk mk-${k}"></i>` : ''}</span>`;
+    }
+    cal += `</div>`;
+  }
+  let rows = '', n = 0, total = 0, year = T.slice(0, 4);
+  const rlog = readLog();
+  for (let d = T; d >= f; d = addDays(d, -1)) {
+    const e = S.envelopes['env-' + d], day = S.days[d], names = checkNames(day);
+    if (!e && !(day && (day.weight != null || names.length || rlog.by[d]))) continue;
+    total++; if (n >= ui.more) continue; n++;
+    if (d.slice(0, 4) !== year) { year = d.slice(0, 4); rows += `<li class="log-year">${year}년</li>`; }
+    const hidden = e && !e.peekedOn && !e.verdict; // 아직 열지 않은 봉투의 내용은 여기서도 가린다
+    const sub = (e && e.verdict ? `<span>${mark(e.verdict)}${VERDICT[e.verdict].label}</span>` : e && !hidden ? `<span>${e.prob}%에 걸고 대기</span>` : '')
+      + (day && day.weight != null ? `<span>${day.weight.toFixed(1)}kg</span>` : '') + (rlog.by[d] ? `<span>독서 ${rlog.by[d]}쪽</span>` : '') + (names.length ? `<span>${esc(names.join(' '))}</span>` : '');
+    rows += `<li class="log-row"><span class="log-d">${md(d)}<span>${DOW[parse(d).getDay()]}</span></span>
+      <div class="log-m"><p class="${e ? '' : 'is-none'}">${e ? (hidden ? '열지 않은 봉투' : esc(e.challenge.text)) : '봉투 없음'}</p>${sub ? `<div class="log-s">${sub}</div>` : ''}</div>
+      ${e && e.verdict ? `<b class="log-p ${points(e) < 0 ? 'is-neg' : ''}">${signed(points(e))}</b>` : ''}</li>`;
+  }
+  return `<div class="cal" role="img" aria-label="최근 ${weeks}주. 지금까지 성공 ${s.done}, 절반 ${s.half}, 실패 ${s.fail}">
+      <div class="cal-row cal-dow" aria-hidden="true"><span></span>${['월', '화', '수', '목', '금', '토', '일'].map(x => `<span>${x}</span>`).join('')}</div>${cal}</div>
+    <div class="legend" aria-hidden="true"><span>${mark('s')}성공</span><span>${mark('h')}절반</span><span>${mark('f')}실패</span><span>${mark('n')}없음</span></div>
+    <ul class="log">${rows}</ul>${total > n ? `<button class="link center" data-act="more">더 보기</button>` : ''}`;
+}
+
+/* 메모 */
+function viewMemo(T) {
+  const memos = aliveMemos(), due = dueMemos(T), m = ui.mix;
+  let h = `<section class="sec"><div class="sec-head"><h2>메모</h2><span>3일 뒤 다시 보여요</span></div>
+    <div class="row">${input('memoNew', '떠오른 생각 한 줄', 120, '새 메모')}<button class="btn btn-line" data-act="mAdd">저장</button></div></section>`;
+  if (due.length) h += `<section class="sec"><div class="sec-head"><h3>다시 볼 메모</h3></div><ul class="memos">${due.map(x => `<li class="memo is-due"><p>${esc(x.text)}</p><small>${diffDays(x.createdOn, T)}일 전</small>
+    <div class="row"><button class="btn btn-line" data-act="mKeep" data-id="${esc(x.id)}">남기기</button><button class="btn btn-quiet" data-act="mDrop" data-id="${esc(x.id)}">버리기</button></div></li>`).join('')}</ul></section>`;
+  if (memos.length >= 2) h += `<section class="sec"><div class="sec-head"><h3>섞기</h3><span>메모 둘에 조건 하나</span></div>
+    ${m ? `<div class="mix"><p>${esc(m.a)}</p><p>${esc(m.b)}</p><p class="mix-c">${esc(m.card)}</p></div>` : ''}
+    <div class="row"><button class="btn btn-line" data-act="mix">${m ? '다시 섞기' : '섞기'}</button>${m && !m.saved ? `<button class="btn btn-quiet" data-act="mixSave">메모로 저장</button>` : ''}</div></section>`;
+  const rest = memos.filter(x => !due.includes(x));
+  h += `<section class="sec"><div class="sec-head"><h3>전체</h3><span>${memos.length}개</span></div>${rest.length ? `<ul class="memos">${rest.map(x => `<li class="memo"><p>${esc(x.text)}</p><small>${md(x.createdOn, T)}</small><button class="link" data-act="mDrop" data-id="${esc(x.id)}">버리기</button></li>`).join('')}</ul>`
+    : `<p class="sub">${memos.length ? '나머지는 위에 있어요.' : '아직 메모가 없어요.'}</p>`}</section>`;
+  return h;
+}
+
+/* 독서 */
+function goalRow(year) {
+  const g = S.goals['read-' + year];
+  return `<div class="check-o" role="group" aria-label="${year}년 독서 목표">${GOALS.map(n => `<button class="opt ${g && g.books === n ? 'is-on' : ''}" data-act="goal" data-y="${year}" data-n="${n}" aria-pressed="${!!g && g.books === n}">${n}권</button>`).join('')}</div>`;
+}
+function viewRead(T) {
+  const year = T.slice(0, 4), next = String(+year + 1), log = readLog(), book = activeBook(), ys = readYear(year, log), goal = S.goals['read-' + year];
+  const yday = diffDays(year + '-01-01', T) + 1, pace = goal ? Math.floor(goal.books * yday / 365) : 0, dec = T.slice(5, 7) === '12'; // 12월에는 올해 목표를 묻지 않고 새해 목표만 묻는다
+  let h = `<section class="sec"><div class="sec-head"><h2>${year}년 독서</h2>${goal && !ui.goalEdit ? `<button class="link" data-act="goalEdit">${icon('pen')}목표</button>` : ''}</div>
+    <div class="total"><span class="total-n">${ys.books.length}</span><span class="total-u">${goal ? '/ ' + goal.books : ''}권</span></div>
+    ${goal ? `<div class="shelf" role="img" aria-label="목표 ${goal.books}권 중 ${ys.books.length}권">${Array.from({ length: goal.books }, (_, i) => `<i class="${i < ys.books.length ? 'on' : ''}"></i>`).join('')}</div>` : ''}
+    <p class="plain">읽은 날 ${ys.days}일, ${ys.pages}쪽${goal && pace > 0 ? `<br>목표대로면 지금 ${pace}권` : ''}</p>
+    ${ui.goalEdit || (!goal && !dec) ? `<p class="sub goal-q">올해 몇 권 읽을지 고르세요.</p>${goalRow(year)}` : ''}</section>`;
+  if (dec) h += `<section class="sec"><div class="sec-head"><h3>${next}년 목표</h3><span>1월 1일부터 셉니다</span></div>${goalRow(next)}</section>`; // 새해 목표는 12월부터 미리 정할 수 있다
+  h += `<section class="sec"><div class="sec-head"><h3>읽는 책</h3>${book && !ui.bookEdit ? `<button class="link" data-act="bEdit">${icon('pen')}고치기</button>` : ''}</div>`;
+  if (!book || ui.bookEdit) h += `<div class="own">${input('bTitle', '책 제목', 60)}<input class="field" type="text" inputmode="numeric" id="bPages" maxlength="4" placeholder="전체 쪽수 (몰라도 됨)" aria-label="전체 쪽수" value="${esc(draft.bPages || '')}" autocomplete="off" enterkeyhint="done">
+      <div class="row"><button class="btn btn-line" data-act="bSave">${book ? '저장' : '읽기 시작'}</button>${book ? `<button class="btn btn-quiet" data-act="bEditCancel">취소</button>` : ''}</div></div>`;
+  else { const at = log.at[book.id] || 0;
+    h += `<p class="book-t">${esc(book.title)}</p>${book.pages ? `<div class="bar"><i style="width:${Math.min(100, Math.round(100 * at / book.pages))}%"></i></div>` : ''}
+      <p class="sub">${at}${book.pages ? ' / ' + book.pages : ''}쪽, ${md(book.startedOn, T)} 시작</p>
+      <div class="row"><button class="btn btn-line" data-act="bFinish" data-id="${esc(book.id)}">다 읽음</button><button class="btn btn-quiet" data-act="bDrop" data-id="${esc(book.id)}">그만 읽기</button></div>
+      <p class="sub">어디까지 읽었는지는 오늘 탭의 독서 줄에서 적어요.</p>`; }
+  h += `</section>`;
+  const done = Object.values(S.books).filter(b => !b.deleted && b.finishedOn).sort((a, b) => a.finishedOn < b.finishedOn ? 1 : -1);
+  if (done.length) h += `<section class="sec"><div class="sec-head"><h3>다 읽은 책</h3><span>${done.length}권</span></div><ul class="memos">${done.map(b => `<li class="memo"><p>${esc(b.title)}</p><small>${md(b.finishedOn, T)}${b.pages ? ', ' + b.pages + '쪽' : ''}</small><button class="link" data-act="bDel" data-id="${esc(b.id)}">삭제</button></li>`).join('')}</ul></section>`;
+  return h;
+}
+
+/* 통계 */
+function weightChart(T) {
+  const w = weights();
+  if (w.length < 2) return `<p class="sub">${w.length ? '기록이 2번 쌓이면 선이 그려져요.' : '오늘 탭에서 체중을 기록하면 여기에 그려져요.'}</p>`;
+  const lo = Math.min(...w.map(x => x.weight)), hi = Math.max(...w.map(x => x.weight)), span = (hi - lo) || 1, x0 = dayNum(w[0].id), xs = (dayNum(w[w.length - 1].id) - x0) || 1;
+  const X = (x) => Math.round(4 + (dayNum(x.id) - x0) / xs * 292), Y = (v) => Math.round(14 + (hi - v) / span * 104);
+  const line = w.map(x => X(x) + ' ' + Y(x.weight)).join(' '), a = w[0], b = w[w.length - 1];
+  return `<svg class="wchart" viewBox="0 0 342 146" role="img" aria-label="체중 변화. 최고 ${hi.toFixed(1)}kg, 최저 ${lo.toFixed(1)}kg">
+    <line x1="0" x2="304" y1="14" y2="14" class="wc-grid"/><line x1="0" x2="304" y1="118" y2="118" class="wc-grid"/>
+    <text x="342" y="18" text-anchor="end" class="wc-lab">${hi.toFixed(1)}</text><text x="342" y="122" text-anchor="end" class="wc-lab">${lo.toFixed(1)}</text>
+    <polyline points="${line}" class="wc-line"/><circle cx="${X(a)}" cy="${Y(a.weight)}" r="3" class="wc-start"/>
+    <circle cx="${X(b)}" cy="${Y(b.weight)}" r="9" class="wc-halo"/><circle cx="${X(b)}" cy="${Y(b.weight)}" r="4" class="wc-now"/>
+    <text x="4" y="142" class="wc-lab">${md(a.id, T)}</text><text x="296" y="142" text-anchor="end" class="wc-lab">${md(b.id, T)}</text></svg>`;
+}
+function viewMe(T) {
+  const s = stats(), line = calibLine(), w = weights(), customs = Object.values(S.custom).filter(c => !c.deleted), age = backupAge(T);
+  const d = w.length > 1 ? Math.round((w[w.length - 1].weight - w[0].weight) * 10) / 10 : null, rlog = readLog();
+  let h = `<div class="total"><span class="total-n">${totalScore()}</span><span class="total-u">점</span></div>
+    <div class="counts"><span>${mark('s')}성공 <b>${s.done}</b></span><span>${mark('h')}절반 <b>${s.half}</b></span><span>${mark('f')}실패 <b>${s.fail}</b></span></div>`;
+  h += `<section class="sec"><div class="sec-head"><h3>확률 감각</h3><span class="key"><i class="k-bet"></i>예상<i class="k-act"></i>실제</span></div>
+    <div class="calib">${s.calib.slice().reverse().map(c => `<div class="calib-row ${c.rate == null ? 'is-empty' : ''}"><span class="calib-k">${c.p}</span>
+      <div class="calib-t">${c.rate == null ? '' : `<i class="calib-gap" style="left:${Math.min(c.p, c.rate)}%;width:${Math.abs(c.rate - c.p)}%"></i>`}<i class="calib-bet" style="left:${c.p}%"></i>${c.rate == null ? '' : `<i class="calib-act" style="left:${c.rate}%"></i>`}</div>
+      <span class="calib-v">${c.rate == null ? '없음' : c.rate + '%'}</span><span class="calib-n">${c.n}회</span></div>`).join('')}</div>
+    ${line ? `<p class="plain">${esc(line)}</p>` : ''}</section>`;
+  h += `<section class="sec"><div class="sec-head"><h3>체중</h3></div>${d != null ? `<div class="wstats"><span class="wstat"><small>시작</small>${w[0].weight.toFixed(1)}</span><span class="wstat is-now"><small>현재</small>${w[w.length - 1].weight.toFixed(1)}</span><span class="wstat is-delta">${delta(d)}</span></div>` : ''}${weightChart(T)}</section>`;
+  h += `<section class="sec"><div class="sec-head"><h3>최근 14일</h3><span>막대가 길수록 잘한 날</span></div><div class="strips">${CHECKS.map(c => { let cells = '';
+      for (let i = 13; i >= 0; i--) { const day = S.days[addDays(T, -i)], g = day ? checkGrade(c, day.checks[c.key]) : null; cells += `<i class="c-${g == null ? 'n' : 'cba'[g]}"></i>`; }
+      return `<div class="strip"><span class="strip-k">${esc(c.label)}</span><div class="strip-c">${cells}</div></div>`; }).join('')}
+      <div class="strip"><span class="strip-k">독서</span><div class="strip-c">${Array.from({ length: 14 }, (_, i) => { const n = rlog.by[addDays(T, i - 13)]; return `<i class="c-${n == null ? 'n' : n >= 20 ? 'a' : n > 0 ? 'b' : 'c'}"></i>`; }).join('')}</div></div>
+      <div class="strip-d" aria-hidden="true"><span>${md(addDays(T, -13))}</span><span>오늘</span></div></div></section>`;
+  const fold = (k, label, note, body) => `<div class="fold"><button class="set" data-act="fold" data-k="${k}" aria-expanded="${ui.open === k}"><span>${label}</span>${note ? `<small>${note}</small>` : ''}${icon(ui.open === k ? 'up' : 'down')}</button>${ui.open === k ? `<div class="fold-b">${body}</div>` : ''}</div>`;
+  const canShare = typeof navigator.share === 'function', rescue = !!rescueText();
+  h += `<div class="settings">` + fold('cards', '내 미션', customs.length ? customs.length + '개' : '', `<p class="sub">기본 미션 ${CHALLENGES.length}개에 섞여 내일부터 나와요.</p>
+      <div class="own">${input('cText', '미션 한 줄', 30, '새 미션')}<div class="check-o" role="group" aria-label="분류">${CATS.map(c => `<button class="opt ${(draft.cCat || CATS[0]) === c ? 'is-on' : ''}" data-act="cCat" data-c="${esc(c)}" aria-pressed="${(draft.cCat || CATS[0]) === c}">${esc(c)}</button>`).join('')}</div>
+      <div class="row"><button class="btn btn-line" data-act="cAdd">추가</button></div></div>
+      ${customs.length ? `<ul class="memos">${customs.map(c => `<li class="memo"><p>${esc(c.text)}</p><small>${esc(c.cat)}</small><button class="link" data-act="cDel" data-id="${esc(c.id)}">삭제</button></li>`).join('')}</ul>` : ''}`)
+    + fold('backup', '백업', age == null ? '안 함' : age === 0 ? '오늘' : age + '일 전', `<p class="sub">기록은 이 기기에만 있어요. 다른 기기로 옮기려면 복사해서 그쪽에 붙여 넣으세요.</p>
+      <div class="row"><button class="btn btn-line" data-act="copyBackup">백업 복사</button><button class="btn btn-line" data-act="download">파일로 저장</button>${canShare ? `<button class="btn btn-line" data-act="share">다른 앱으로 보내기</button>` : ''}</div>
+      <textarea class="field" id="importBox" aria-label="백업 붙여 넣기" placeholder="복사한 백업을 여기에 붙여 넣기">${esc(draft.importBox || '')}</textarea>
+      <div class="row"><button class="btn btn-line" data-act="import">가져오기</button><button class="btn btn-line" data-act="pickFile">파일에서 가져오기</button></div>
+      ${rescue ? `<p class="sub">지우기 전이나 읽지 못한 기록의 보관본이 있어요. 복사해서 위 칸에 붙이면 되살릴 수 있어요.</p><div class="row"><button class="btn btn-line" data-act="copyRaw">보관본 복사</button></div>` : ''}`)
+    + fold('test', '날짜 테스트', '', `<p class="sub">내일 화면을 미리 볼 때만 쓰세요. 기록이 밀린 날짜로 남아요.</p>
+      <div class="row"><button class="btn btn-line" data-act="dbg" data-n="1">하루 뒤로</button><button class="btn btn-line" data-act="dbg" data-n="0">오늘로</button></div>`)
+    + `</div><button class="set is-reset" data-act="reset">${ui.confirm === 'reset' ? '한 번 더 누르면 모든 기록 삭제' : '초기화'}</button>`;
+  return h;
+}
+
+/* ---------- 5. ACTIONS ---------- */
+let toastTimer;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2200); }
+function buzz(pattern) { try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {} }
+function shake(id) { const el = $(id); if (!el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); el.focus(); buzz(50); }
+// 숫자가 굴러서 바뀐다. 화면에만 보이는 연출이다.
+function roll(el, from, to, show) {
+  const t0 = performance.now();
+  (function tick(t) { const k = Math.min(1, Math.max(0, (t - t0) / 600)); el.textContent = show(Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)))); if (k < 1 && el.isConnected) requestAnimationFrame(tick); })(t0);
+}
+/* 눈금: 옆으로 밀면 값이 바뀐다. 체중(w)과 독서 쪽수(pg)가 같이 쓴다. 고르는 중인 값은 draft[key]에 둔다(다시 그려도 유지). */
+const wClamp = (v) => Math.min(W_MAX, Math.max(W_MIN, Math.round(v * 10) / 10));
+const wParse = (s) => { const v = parseFloat(String(s == null ? '' : s).replace(',', '.')); return v >= W_MIN && v <= W_MAX ? wClamp(v) : null; };
+function wStart(T) { if (draft.w != null) return draft.w; const day = S.days[T], last = lastWeight(T); return day && day.weight != null ? day.weight : last ? last.weight : 0; }
+function pStart() { if (draft.pg != null) return draft.pg; const b = activeBook(); return b ? readLog().at[b.id] || 0 : 0; }
+const RULERS = {
+  w: { el: 'ruler', out: 'wVal', min: W_MIN, step: 0.1, digits: 1, unit: 'kg', max: () => W_MAX, start: () => wStart(today()) },
+  pg: { el: 'pruler', out: 'pVal', min: 0, step: 1, digits: 0, unit: '쪽', max: () => { const b = activeBook(); return b && b.pages ? b.pages : P_MAX; }, start: pStart },
+};
+const rulerAt = (R, v) => Math.round((v - R.min) / R.step * W_PX); // 값 → 스크롤 위치
+const rulerClamp = (R, v) => +Math.min(R.max(), Math.max(R.min, v)).toFixed(R.digits);
+function rulerShow(R, v) {
+  const o = $(R.out), r = $(R.el), t = v.toFixed(R.digits);
+  if (o) o.textContent = t;
+  if (r) { r.setAttribute('aria-valuenow', t); r.setAttribute('aria-valuetext', t + R.unit); }
+}
+function initRulers() {
+  for (const key of Object.keys(RULERS)) {
+    const R = RULERS[key], r = $(R.el); if (!r) continue;
+    r.scrollLeft = rulerAt(R, R.start());
+    r.addEventListener('scroll', () => { const v = rulerClamp(R, R.min + Math.round(r.scrollLeft / W_PX) * R.step); if (v !== draft[key]) { draft[key] = v; rulerShow(R, v); } }, { passive: true });
+    r.addEventListener('keydown', (e) => { const n = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -10, PageUp: 10 }[e.key]; if (!n) return; e.preventDefault(); rulerNudge(key, n); });
+  }
+}
+function rulerNudge(key, n) { // n칸 옮긴다
+  const R = RULERS[key], v = rulerClamp(R, R.start() + n * R.step);
+  draft[key] = v; rulerShow(R, v);
+  const r = $(R.el); if (r) r.scrollLeft = rulerAt(R, v);
+}
+function closeWeight() { Object.assign(ui, { editWeight: false, typeWeight: false }); draft.w = null; draft.weight = null; }
+function saveDay(patch) {
+  const T = today(), old = S.days[T] || { id: T, weight: null, wSkip: false, checks: {}, read: null };
+  return put('days', Object.assign({}, old, patch));
+}
+function addMemo(text, T) { return put('memos', { id: uid('memo'), createdOn: T, text, status: 'alive', reviews: [], nextReview: addDays(T, REVIEW_GAPS[0]) }); }
+function reviewMemo(id, action) {
+  const m = S.memos[id], T = today(); if (!m) return;
+  m.reviews.push({ date: T, action });
+  if (action === 'drop') m.status = 'dropped';
+  else m.nextReview = addDays(T, REVIEW_GAPS[Math.min(REVIEW_GAPS.length - 1, m.reviews.filter(r => r.action === 'keep').length)]);
+  put('memos', m);
+}
+function backupText() { return JSON.stringify(Object.assign({ exportedAt: new Date().toISOString() }, S), null, 1); }
+function markBackup() { try { localStorage.setItem(BACKUP_KEY, today()); } catch (e) {} }
+async function copy(text, okMsg, isBackup) {
+  try { await navigator.clipboard.writeText(text); if (isBackup) markBackup(); toast(okMsg); if (isBackup) render(); }
+  catch (e) { draft.importBox = text; ui.tab = 'me'; ui.open = 'backup'; render(); toast('복사가 막혀 있어요. 아래 칸에서 직접 복사하세요.'); }
+}
+function doImport(text) {
+  try { const r = importBackup(text); draft.importBox = ''; toast((r.n ? r.n + '개 가져옴' : '새로 가져올 기록 없음') + (r.dropped ? ', ' + r.dropped + '개는 읽지 못함' : '')); }
+  catch (e) { toast(e instanceof SyntaxError ? '온전한 백업이 아니에요. 처음부터 끝까지 복사했는지 확인하세요.' : e.message); }
+  render();
+}
+// 액션이 false를 돌려주면 다시 그리지 않는다.
+const ACTIONS = {
+  tab(b) { Object.assign(ui, { tab: b.dataset.tab, confirm: null, bookEdit: false, goalEdit: false }); window.scrollTo(0, 0); },
+  open() {
+    const env = pendingEnvelope(today()); if (!env) return;
+    const finish = () => { if (!env.peekedOn) { env.peekedOn = today(); put('envelopes', env); } ui.anim = 'reveal'; };
+    const el = document.querySelector('.env.is-live');
+    if (!el || reducedMotion()) { finish(); return; }
+    if (el.classList.contains('is-opening')) return false;
+    el.classList.add('is-opening'); el.closest('.hero').classList.add('is-opening'); buzz(12);
+    setTimeout(() => { finish(); if (ui.tab === 'today') window.scrollTo(0, 0); render(); }, 1000);
+    return false;
+  },
+  judge(b) {
+    const T = today(), env = pendingEnvelope(T); if (!env || !env.peekedOn || !VERDICT[b.dataset.v]) return;
+    env.verdict = b.dataset.v; env.openedOn = T; put('envelopes', env);
+    ui.anim = 'verdict'; buzz(env.verdict === 'done' ? [15, 40, 15] : 25);
+  },
+  unjudge(b) {
+    const env = S.envelopes[b.dataset.id]; if (!env) return;
+    env.verdict = null; env.openedOn = null; put('envelopes', env); ui.reseal = false; toast('되돌렸어요');
+  },
+  wEdit() { ui.editWeight = true; ui.typeWeight = false; draft.w = null; draft.weight = null; },
+  wType() { ui.typeWeight = true; draft.weight = wStart(today()).toFixed(1); ui.anim = 'focusWeight'; },
+  wStep(b) { rulerNudge('w', +b.dataset.d); buzz(6); return false; },
+  wSave() {
+    const T = today(), inp = $('weight'), v = inp ? wParse(inp.value) : wClamp(wStart(T));
+    if (v == null) { shake('weight'); toast(W_MIN + '에서 ' + W_MAX + ' 사이 숫자로 적어 주세요'); return false; }
+    const last = lastWeight(T);
+    saveDay({ weight: v, wSkip: false }); closeWeight();
+    toast(last ? '이전보다 ' + delta(Math.round((v - last.weight) * 10) / 10) + 'kg' : '저장했어요'); buzz(10);
+  },
+  wSkip() { const day = S.days[today()]; if (!(day && (day.weight != null || day.wSkip))) saveDay({ wSkip: true }); closeWeight(); },
+  check(b) {
+    const c = CHECKS.find(x => x.key === b.dataset.k); if (!c) return;
+    const day = S.days[today()], cur = day ? day.checks[c.key] : undefined, o = b.dataset.o;
+    let next;
+    if (c.multi) { next = Array.isArray(cur) ? cur.slice() : []; const i = next.indexOf(o); if (i >= 0) next.splice(i, 1); else next.push(o); }
+    else next = cur === o ? null : o;
+    saveDay({ checks: Object.assign({}, day ? day.checks : {}, { [c.key]: next }) }); buzz(6);
+  },
+  pick(b) { ui.sel = +b.dataset.i; buzz(6); },
+  reroll() { ui.reroll = (ui.reroll + 1) % 3; ui.sel = null; },
+  own() { ui.own = !ui.own; if (ui.own) ui.anim = 'focusOwn'; },
+  ownCat(b) { ui.ownCat = b.dataset.c; },
+  prob(b) { ui.prob = +b.dataset.p; buzz(6); },
+  note() { ui.note = true; ui.anim = 'focusMsg'; },
+  seal() {
+    const T = today(); if (pendingEnvelope(T)) return;
+    const cards = dealCards(T, ui.reroll), c = ui.own ? { id: 'own', cat: ui.ownCat, text: val('own') } : cards[selNow(T, cards)];
+    if (!c || !c.text) return;
+    const opensOn = addDays(T, 1), old = S.envelopes['env-' + opensOn];
+    if (old && (old.peekedOn || old.verdict)) return;
+    // id가 날짜라서 두 기기에서 같은 날 봉인해도 병합 때 하나만 남는다.
+    put('envelopes', { id: 'env-' + opensOn, sealedOn: T, opensOn, challenge: { id: c.id, cat: c.cat, text: c.text }, prob: probNow(), message: val('msg'), verdict: null, openedOn: null, peekedOn: null, updatedAt: old ? old.updatedAt : 0 });
+    Object.assign(ui, { sel: null, own: false, prob: null, reroll: 0, note: false, reseal: false, anim: 'sealed' });
+    draft.own = ''; draft.msg = '';
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {} // 브라우저가 기록을 함부로 비우지 않게 부탁한다
+    buzz([12, 30, 30]); window.scrollTo(0, 0); toast('봉인했어요');
+  },
+  reseal() { // 봉인한 내용을 고르던 상태로 되돌려 놓는다
+    const T = today(), env = sealedOn(T); if (!env) return;
+    Object.assign(ui, { reseal: true, prob: env.prob, own: true, ownCat: env.challenge.cat, sel: null, reroll: 0, note: !!env.message });
+    draft.own = env.challenge.text; draft.msg = env.message;
+    for (let r = 0; r < 3; r++) { const i = dealCards(T, r).findIndex(c => c.id === env.challenge.id && c.text === env.challenge.text); if (i >= 0) { Object.assign(ui, { own: false, reroll: r, sel: i }); draft.own = ''; break; } }
+  },
+  resealCancel() { Object.assign(ui, { reseal: false, sel: null, own: false, prob: null, reroll: 0, note: false }); draft.own = ''; draft.msg = ''; },
+  // 독서
+  rEdit() { ui.editRead = true; draft.pg = null; },
+  rStep(b) { rulerNudge('pg', +b.dataset.d); buzz(6); return false; },
+  rCancel() { ui.editRead = false; draft.pg = null; },
+  rSave() {
+    const T = today(), book = activeBook(); if (!book) return;
+    const page = rulerClamp(RULERS.pg, pStart());
+    saveDay({ read: { book: book.id, page } }); ui.editRead = false; draft.pg = null; buzz(10);
+    if (book.pages && page >= book.pages) { book.finishedOn = T; put('books', book); toast('다 읽었어요'); }
+    else toast('오늘 ' + (readLog().by[T] || 0) + '쪽');
+  },
+  bEdit() { const b = activeBook(); if (!b) return; ui.bookEdit = true; draft.bTitle = b.title; draft.bPages = b.pages ? String(b.pages) : ''; },
+  bEditCancel() { ui.bookEdit = false; draft.bTitle = ''; draft.bPages = ''; },
+  bSave() {
+    const title = val('bTitle'), raw = val('bPages'), n = raw ? Math.round(Number(raw)) : null;
+    if (!title) { shake('bTitle'); return false; }
+    if (raw && !(n >= 1 && n <= P_MAX)) { shake('bPages'); toast('쪽수는 1에서 ' + P_MAX + ' 사이 숫자로 적어 주세요'); return false; }
+    const old = ui.bookEdit && activeBook();
+    put('books', old ? Object.assign(old, { title, pages: n }) : { id: uid('book'), title, pages: n, startedOn: today(), finishedOn: null, deleted: false });
+    ui.bookEdit = false; draft.bTitle = ''; draft.bPages = ''; draft.pg = null; toast(old ? '고쳤어요' : '오늘 탭의 독서 줄에서 쪽수를 적어요');
+  },
+  bFinish(b) { const k = S.books[b.dataset.id]; if (!k) return; k.finishedOn = today(); put('books', k); ui.editRead = false; toast('다 읽었어요'); },
+  bDrop(b) { const k = S.books[b.dataset.id]; if (!k) return; k.deleted = true; put('books', k); ui.editRead = false; toast('목록에서 뺐어요'); },
+  bDel(b) { const k = S.books[b.dataset.id]; if (!k) return; k.deleted = true; put('books', k); },
+  goal(b) { const id = 'read-' + b.dataset.y, n = +b.dataset.n; if (!/^read-\d{4}$/.test(id) || !GOALS.includes(n)) return; put('goals', Object.assign(S.goals[id] || { id }, { books: n })); ui.goalEdit = false; buzz(6); },
+  goalEdit() { ui.goalEdit = true; },
+  mAdd() { if (!val('memoNew')) { shake('memoNew'); return false; } addMemo(val('memoNew'), today()); draft.memoNew = ''; toast('저장했어요'); },
+  mKeep(b) { reviewMemo(b.dataset.id, 'keep'); },
+  mDrop(b) { reviewMemo(b.dataset.id, 'drop'); toast('버렸어요'); },
+  mix() {
+    const m = aliveMemos(); if (m.length < 2) return;
+    const a = pick(m, Math.random); let b = a, n = 0; while (b === a && n++ < 30) b = pick(m, Math.random);
+    ui.mix = { a: a.text, b: b.text, card: pick(MIX_CARDS, Math.random), saved: false };
+  },
+  mixSave() { const m = ui.mix; if (!m || m.saved) return; addMemo((m.a + ' + ' + m.b + ' / ' + m.card).slice(0, 300), today()); m.saved = true; toast('저장했어요'); },
+  more() { ui.more += 60; },
+  fold(b) { ui.open = ui.open === b.dataset.k ? null : b.dataset.k; ui.confirm = null; },
+  cCat(b) { draft.cCat = b.dataset.c; },
+  cAdd() {
+    if (!val('cText')) { shake('cText'); return false; }
+    put('custom', { id: uid('c'), cat: draft.cCat || CATS[0], text: val('cText'), createdOn: today(), deleted: false, deletedOn: null });
+    draft.cText = ''; toast('추가했어요');
+  },
+  cDel(b) { const c = S.custom[b.dataset.id]; if (c) { c.deleted = true; c.deletedOn = today(); put('custom', c); } },
+  copyBackup() { copy(backupText(), '복사했어요', true); return false; },
+  copyRaw() { copy(rescueText(), '복사했어요'); return false; },
+  download() {
+    try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([backupText()], { type: 'application/json' })); a.download = 'baton-' + today() + '.json'; a.click(); markBackup(); toast('파일이 안 생기면 백업 복사를 쓰세요'); }
+    catch (e) { toast('여기서는 파일 저장이 안 돼요. 백업 복사를 쓰세요'); return false; }
+  },
+  share() { // 휴대폰의 공유 창으로 백업을 다른 앱(메모, 메신저, 파일)에 보낸다
+    const text = backupText(), done = () => { markBackup(); render(); };
+    try {
+      const file = new File([text], 'baton-' + today() + '.json', { type: 'application/json' });
+      const data = navigator.canShare && navigator.canShare({ files: [file] }) ? { files: [file] } : { text };
+      navigator.share(data).then(done, (e) => { if (!e || e.name !== 'AbortError') toast('보내지 못했어요. 백업 복사를 쓰세요'); });
+    } catch (e) { toast('보내지 못했어요. 백업 복사를 쓰세요'); }
+    return false;
+  },
+  import() { if (!val('importBox')) { shake('importBox'); return false; } doImport(val('importBox')); return false; },
+  pickFile() { $('importFile').click(); return false; },
+  reload() { location.reload(); return false; },
+  dbg(b) { const n = +b.dataset.n; try { localStorage.setItem(DEBUG_KEY, n ? debugOffset() + n : 0); } catch (e) { toast('저장이 막혀 있어요'); } },
+  reset() {
+    if (ui.confirm !== 'reset') { ui.confirm = 'reset'; return; }
+    try { if (!store.locked && COLLECTIONS.some(c => Object.keys(S[c]).length)) keepRescue(localStorage.getItem(KEY)); } catch (e) {} // 실수로 지워도 한 벌은 남는다
+    S = emptyState(); store.locked = null; store.dropped = 0; save(true); try { localStorage.removeItem(DEBUG_KEY); localStorage.removeItem(BACKUP_KEY); } catch (e) {}
+    Object.keys(draft).forEach(k => { draft[k] = null; });
+    Object.assign(ui, dayUi(), { confirm: null, tab: 'today', open: null, shownScore: null, bookEdit: false, goalEdit: false }); toast('지웠어요');
+  },
+  startFresh() {
+    if (ui.confirm !== 'fresh') { ui.confirm = 'fresh'; return; }
+    store.locked = null; S = emptyState(); save(true); ui.confirm = null; toast('새로 시작해요');
+  },
+};
+// 되돌리기 어려운 액션. 화면이 바뀐 직후(GUARD_MS 안)에는 받지 않는다: 같은 자리를 두 번 두드렸을 때 새로 나타난 버튼이 눌리는 것을 막는다.
+const GUARDED = ['judge', 'seal', 'reset', 'startFresh', 'mDrop', 'cDel', 'wSave', 'bFinish', 'bDrop', 'bDel'], GUARD_MS = 350;
+// 자정을 넘기면 어제 고르던 것을 버리고 오늘 화면으로 돌아간다.
+function dayCheck() {
+  const T = today(); if (ui.day === T) return false;
+  ui.day = T; Object.assign(ui, dayUi()); DAY_DRAFTS.forEach(k => { draft[k] = null; }); return true;
+}
+const actKey = (b) => JSON.stringify(b.dataset);
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled || !ACTIONS[b.dataset.act]) return;
+  if (GUARDED.includes(b.dataset.act) && Date.now() - drawnAt < GUARD_MS) return;
+  if (b.dataset.act !== 'dbg' && dayCheck()) { render(); toast('날짜가 바뀌어 새로 그렸어요'); return; }
+  if (b.dataset.act !== 'reset' && b.dataset.act !== 'startFresh') ui.confirm = null; // 다른 것을 누르면 확인 대기를 푼다
+  const key = actKey(b); let out;
+  try { out = ACTIONS[b.dataset.act](b); } catch (err) { console.error(err); toast('문제가 생겼어요: ' + err.message); }
+  if (out === false) return;
+  dayCheck(); const want = ui.anim; render();
+  const focusId = { focusWeight: 'weight', focusMsg: 'msg', focusOwn: 'own' }[want];
+  if (focusId) { const el = $(focusId); if (el) { el.focus(); if (want === 'focusWeight' && el.select) el.select(); } return; }
+  // 다시 그리면 포커스가 사라지므로 같은 버튼으로 돌려놓는다. 버튼이 없어졌으면(키보드로 쓸 때) 화면의 첫 버튼으로 간다.
+  const again = [...document.querySelectorAll('[data-act]')].find(x => actKey(x) === key && !x.disabled);
+  if (again) again.focus({ preventScroll: true });
+  else if (e.detail === 0) { const first = $('app').querySelector('main button:not(:disabled), main input'); if (first) first.focus({ preventScroll: true }); }
+});
+document.addEventListener('input', (e) => {
+  if (!e.target.id || e.target.type === 'file') return;
+  draft[e.target.id] = e.target.value;
+  if (e.target.id === 'own') { // 직접 쓴 미션: 다시 그리지 않고 버튼만 켠다(다시 그리면 입력이 끊긴다)
+    const b = document.querySelector('[data-act="seal"]'); if (b) b.disabled = !val('own');
+  }
+});
+document.addEventListener('change', (e) => {
+  // 주의: 여기서 render()를 부르지 않는다. 입력칸에서 포커스가 빠질 때 다시 그리면 방금 누른 버튼의 클릭이 사라진다.
+  if (e.target.id === 'importFile' && e.target.files[0]) { const f = e.target.files[0]; e.target.value = ''; f.text().then(doImport, () => toast('파일을 읽지 못했어요')); }
+});
+// Enter: 그 칸의 버튼을 누른 것으로 친다. 미션과 한마디 칸에서는 키보드만 닫는다(실수로 봉인되지 않게).
+const ENTER = { memoNew: 'mAdd', cText: 'cAdd', weight: 'wSave', bTitle: 'bSave', bPages: 'bSave' };
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' || e.target.tagName !== 'INPUT' || e.isComposing || e.keyCode === 229) return;
+  e.preventDefault();
+  const b = ENTER[e.target.id] && document.querySelector(`[data-act="${ENTER[e.target.id]}"]`);
+  if (b) { drawnAt = 0; b.click(); } else e.target.blur();
+});
+// 다른 탭이나 창이 기록을 바꾸면 따라간다. 돌아왔을 때 날짜가 바뀌었는지도 본다.
+function resync() { if (store.blocked || store.locked) return; S = load(); dayCheck(); render(); }
+window.addEventListener('storage', (e) => { if (e.key === KEY || e.key === null) resync(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && dayCheck()) render(); });
+window.addEventListener('pageshow', (e) => { if (e.persisted) resync(); });
+
+// Claude 미리보기 안에서만 쓰인다: 새 버전이 올라와 화면이 새로 열릴 때 보던 탭과 쓰던 글을 되살린다. 다른 곳에서는 그냥 render()와 같다.
+const hot = window.claude && window.claude.hot;
+function boot(d) {
+  if (d && isObj(d.draft)) Object.assign(draft, d.draft);
+  if (d && TABS.some(t => t[0] === d.tab)) ui.tab = d.tab;
+  render(); drawnAt = 0;
+}
+try { if (hot && hot.snapshot) hot.snapshot(() => ({ tab: ui.tab, draft })); } catch (e) {}
+if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data);
+// 한 번 연 뒤에는 인터넷이 없어도 열리게 한다. 지원하지 않는 곳에서는 조용히 넘어간다.
+// 서비스 워커는 저장해 둔 화면을 먼저 보여 주고 뒤에서 새 버전을 받는다. 받았다고 알려 오면 위에 알림을 띄운다.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  try {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+    navigator.serviceWorker.addEventListener('message', (e) => {
+      if (e.data !== 'baton-updated' || store.update) return;
+      store.update = true;
+      if (!/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) render(); // 글을 쓰는 중이면 다음에 그릴 때 보인다
+    });
+  } catch (e) {}
+}
+</script>
+</body>
+</html>
