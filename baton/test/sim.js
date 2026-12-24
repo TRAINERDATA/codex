@@ -349,6 +349,10 @@ const GUARDED = new Set(['judge', 'seal', 'reset', 'startFresh', 'mDrop', 'cDel'
   await slope(60, 0.3, 11); el = await early.text('.wchart ~ .plain');
   const due = await early.ev(() => { const on = addDays(today(), 70); return '이 속도면 ' + (on.slice(0, 4) !== today().slice(0, 4) ? '내년 ' : '') + (+on.slice(5, 7)) + '월쯤'; }); // 10kg을 주당 1kg으로: 70일 뒤
   expect(el.includes(due), 'speed is capped at 1kg a week, and next year is said so: ' + el + ' / ' + due);
+  await goDate(early.p, '12-01', 1); await slope(60, 0.3, 12); el = await early.text('.wchart ~ .plain'); // 12월 1일에서 70일 뒤는 다음 해 2월
+  expect(el.includes('이 속도면 내년 2월쯤'), 'a month in the next year says so: ' + el);
+  await goDate(early.p, '02-01', 1); await slope(60, 0.3, 13); el = await early.text('.wchart ~ .plain'); // 2월 1일에서 70일 뒤는 같은 해 4월
+  expect(el.includes('이 속도면 4월쯤') && !el.includes('내년'), 'a month in the same year does not: ' + el);
   await early.p.context().close();
   await g.act('gEdit'); await g.act('gClear'); expect(await g.ev(() => goalKg() === 82.5) && (await g.text('[data-act="gClear"]')) === '한 번 더 누르면 지워요', 'clearing the goal takes two taps');
   await g.act('gClear'); expect(await g.ev(() => goalKg() === null) && !(await g.text('.wchart ~ .plain')).includes('목표'), 'goal cleared');
@@ -477,6 +481,15 @@ const GUARDED = new Set(['judge', 'seal', 'reset', 'startFresh', 'mDrop', 'cDel'
   await fw.ev(() => { const d = addDays(today(), -7); importBackup(JSON.stringify({ schemaVersion: 1, days: { [d]: { id: d, weight: 80, updatedAt: 5 } }, prefs: { 'cap-dinner': { id: 'cap-dinner', n: 2, updatedAt: 5 } } })); render(); });
   expect(await fw.ev(() => { const l = lastWeekLines(today()); return l.length === 1 && l[0] === '체중 평균 80.0kg' && JSON.stringify(capWeeks(capChecks()[0], today())) === '[null]'; }), 'a week with no dinner entries: no dinner part, and the week is neither kept nor over: ' + await fw.ev(() => JSON.stringify([lastWeekLines(today()), capWeeks(capChecks()[0], today())])));
   await fw.p.context().close();
+  // 경계: 결과 4번은 속이 빈 점, 5번은 찬 점. 그 체크를 적은 날이 4일인 주는 빈칸, 5일이면 지킨 주. 끝난 주는 12주까지만.
+  const ed = on(await mk()); await ed.p.goto(URL); await monday(ed);
+  await ed.ev(() => { const T = today(), mon = monday(T), envelopes = {}, days = {};
+    [[70, 4], [90, 5]].forEach(([prob, n], j) => { for (let i = 0; i < n; i++) { const o = addDays(T, -1 - i - j * 10); envelopes['env-' + o] = { id: 'env-' + o, sealedOn: addDays(o, -1), opensOn: o, challenge: { id: 'own', cat: '몸', text: '미션' }, prob, message: '', verdict: 'done', openedOn: o, peekedOn: o, updatedAt: 5 }; } });
+    for (let w = 1; w <= 15; w++) for (let k = 0; k < (w === 3 ? 4 : 5); k++) { const d = addDays(mon, -7 * w + k); days[d] = { id: d, checks: { dinner: 'diet' }, updatedAt: 5 }; }
+    importBackup(JSON.stringify({ schemaVersion: 1, envelopes, days, prefs: { 'cap-dinner': { id: 'cap-dinner', n: 2, updatedAt: 5 } } })); ui.tab = 'me'; render(); });
+  expect(await ed.ev(() => { const of = (p) => [...document.querySelectorAll('.calib-row')].find(r => r.querySelector('.calib-k').textContent === p); return of('70').classList.contains('is-thin') && !of('90').classList.contains('is-thin'); }), 'four results are drawn hollow, five are not');
+  expect(await ed.ev(() => { const w = capWeeks(capChecks()[0], today()); return w.length === 12 && w[9] === null && w.filter(x => x === 'kept').length === 11; }), 'twelve finished weeks at most; four logged days is a blank week, five a kept one: ' + await ed.ev(() => JSON.stringify(capWeeks(capChecks()[0], today()))));
+  await ed.p.context().close();
   // 1월 첫 주의 월요일: 지난주가 먼저, 다음 날 독서 목표, 고르고 나면 백업
   const jn = on(await mk()); await jn.p.goto(URL);
   await jn.ev(() => { const y = +today().slice(0, 4) + 1; let d = y + '-01-01'; while (parse(d).getDay() !== 1) d = addDays(d, 1); localStorage.setItem('baton.debugOffset', String(debugOffset() + diffDays(today(), d))); }); await jn.p.reload();
