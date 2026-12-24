@@ -196,6 +196,7 @@ textarea.field:focus { border-color: var(--bone); }
   linear-gradient(90deg, var(--line-2) 1px, transparent 1px) 0 14px / 8px 9px repeat-x; }
 .ticks b { position: absolute; top: 43px; transform: translateX(-50%); font-size: var(--t-xs); font-weight: 500; color: var(--mute); }
 .ticks .prev { position: absolute; top: 3px; width: 7px; height: 7px; margin-left: -3px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--mute); }
+.ticks .aim { position: absolute; top: 1px; width: 2px; height: 10px; margin-left: -1px; border-radius: 1px; background: var(--bone-2); } /* 독서 하루치만큼 간 자리 */
 .actions { display: flex; gap: var(--s-1); margin-top: 14px; }
 .actions .btn-primary { flex: 1; }
 .actions .btn-quiet { height: 56px; }
@@ -214,6 +215,9 @@ textarea.field:focus { border-color: var(--bone); }
 .wrow + .wrow { margin-top: 0; }
 .weigh-head span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-left: var(--s-4); }
 .weigh.is-read { margin: var(--s-5) 0 var(--s-4); }
+/* 네 자리 쪽수(1250 / 1999쪽)가 좁은 화면에서 숫자 중간에 꺾이지 않게: 단위가 통째로 아래로 내려간다 */
+.weigh.is-read .weigh-val { flex-wrap: wrap; row-gap: 0; }
+.weigh-val > span, .weigh-val small { white-space: nowrap; }
 .weigh .actions .btn-line { flex: 1; height: 56px; font-size: var(--t-l); font-weight: 600; }
 .intro + .checks, .weigh + .checks { margin-top: var(--s-5); }
 .check-o { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-1); }
@@ -221,6 +225,13 @@ textarea.field:focus { border-color: var(--bone); }
 .opt:active { background: var(--ink-2); }
 .opt.is-on { background: var(--bone); box-shadow: none; color: var(--ink); font-weight: 600; }
 .check { padding: 3px 0; }
+.check-cap { grid-column: 2; padding: 2px 2px 6px; font-size: var(--t-s); color: var(--mute); }
+/* 일주일 횟수 고르기: 칸 셋과 '안 정함' */
+.cap-o { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--s-2); margin-top: var(--s-3); }
+.cap-o .link.is-set { color: var(--bone); }
+.strip-c.cap-w { grid-template-columns: repeat(12, 1fr); max-width: 240px; margin-top: var(--s-4); }
+.cap-w + .sub { margin-top: var(--s-2); }
+.nudge .sub { margin-top: var(--s-1); }
 @media (max-width: 359px) { .opt { font-size: var(--t-s); } }
 
 .sec { margin-top: var(--s-6); }
@@ -251,6 +262,7 @@ textarea.field:focus { border-color: var(--bone); }
 .odd.is-on::after { width: 2px; height: 12px; margin-left: -1px; background: var(--foil); }
 .payoff { display: flex; gap: 28px; margin-top: 14px; color: var(--mute); }
 .payoff b { margin-left: var(--s-1); font-size: var(--t-l); font-weight: 600; color: var(--bone); }
+.payoff-was { margin-top: var(--s-2); }
 .add { display: inline-flex; align-items: center; gap: var(--s-2); height: var(--tap); margin-top: 18px; font-weight: 500; color: var(--mute); }
 .add .ic { width: 14px; height: 14px; }
 .note-in { margin-top: 10px; }
@@ -323,6 +335,26 @@ textarea.field:focus { border-color: var(--bone); }
 .intro h2 { font-size: var(--t-2xl); font-weight: 600; letter-spacing: -.025em; margin: var(--s-2) 0 var(--s-3); }
 .how li { display: grid; grid-template-columns: 46px 1fr; padding: 6px 0; color: var(--bone-2); }
 .how b { font-weight: 500; color: var(--mute); }
+.intro .link { margin: var(--s-1) 0 0 calc(-1 * var(--s-2)); }
+/* 사용법: 짧은 줄을 모아 둔 읽는 화면. 강조색은 쓰지 않는다. */
+.g-list, .g-steps { display: grid; gap: var(--s-2); margin-top: var(--s-2); color: var(--bone-2); }
+.g-list li { position: relative; padding-left: 14px; }
+.g-list li::before { content: ""; position: absolute; left: 1px; top: .72em; width: 5px; height: 1px; background: var(--mute); }
+.g-steps { counter-reset: g; margin-top: var(--s-3); }
+.g-steps li { position: relative; padding-left: 22px; counter-increment: g; }
+.g-steps li::before { content: counter(g); position: absolute; left: 0; top: 0; font-weight: 500; color: var(--mute); font-variant-numeric: tabular-nums; }
+.g-steps + .sub { margin-top: var(--s-3); }
+.g-table { width: 100%; margin-top: var(--s-1); border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.g-table th, .g-table td { padding: 9px 0; text-align: right; font-weight: 500; }
+.g-table thead th { padding-top: 0; font-size: var(--t-s); color: var(--mute); }
+.g-table tbody th, .g-table tbody td { border-top: 1px solid var(--line); }
+.g-table th:first-child { text-align: left; color: var(--mute); }
+.g-table + .g-list { margin-top: var(--s-4); }
+.g-marks { display: inline-flex; gap: var(--s-3); margin-left: var(--s-1); color: var(--mute); white-space: nowrap; }
+.g-marks span { display: inline-flex; align-items: center; gap: 5px; }
+.g-marks .mk { color: var(--bone); }
+.g-addr { color: var(--bone); word-break: break-all; -webkit-user-select: all; user-select: all; }
+.g-end { margin-top: var(--s-6); }
 .nudge { margin-top: var(--s-6); padding-top: var(--s-4); border-top: 1px solid var(--line); }
 .nudge-k { font-size: var(--t-s); color: var(--mute); }
 .nudge-t { margin-top: var(--s-1); }
@@ -399,6 +431,9 @@ textarea.field:focus { border-color: var(--bone); }
 .calib-v { text-align: right; font-weight: 600; }
 .calib-n { text-align: right; font-size: var(--t-s); color: var(--mute); }
 .calib-row.is-empty .calib-k, .calib-row.is-empty .calib-v { font-weight: 400; color: var(--mute); }
+/* 아직 5번이 안 된 확률: 점의 속을 비우고 숫자를 흐리게 */
+.calib-row.is-thin .calib-act { background: var(--ink); box-shadow: inset 0 0 0 1.25px var(--bone); }
+.calib-row.is-thin .calib-v { font-weight: 400; color: var(--mute); }
 
 .wstats { display: flex; align-items: flex-end; gap: 22px; margin-top: 2px; }
 .wstat { display: flex; flex-direction: column; gap: 2px; font-size: var(--t-l); line-height: 1.2; font-weight: 500; color: var(--bone-2); }
@@ -413,6 +448,9 @@ textarea.field:focus { border-color: var(--bone); }
 .wc-start { fill: var(--mute); }
 .wc-halo { fill: none; stroke: var(--bone); stroke-opacity: .28; stroke-width: 1; }
 .wc-now { fill: var(--bone); }
+.wc-dot { fill: var(--mute); }
+.wc-key { margin-top: var(--s-1); }
+.wchart ~ .plain { margin-top: var(--s-3); }
 
 /* 최근 14일: 막대가 길수록 잘한 날. 오른쪽 끝이 오늘 */
 .strip { display: grid; grid-template-columns: 46px 1fr; align-items: center; height: 30px; }
@@ -439,6 +477,7 @@ textarea.field:focus { border-color: var(--bone); }
 .shelf i { width: 3px; height: 18px; border-radius: 1px; background: var(--line-2); }
 .shelf i.on { background: var(--bone); }
 .goal-q { margin: var(--s-4) 0 var(--s-2); }
+.goal-hint { margin-top: var(--s-2); }
 .book-t { font-size: var(--t-xl); line-height: 1.35; font-weight: 600; letter-spacing: -.02em; text-wrap: balance; }
 .bar { position: relative; height: 1px; margin: var(--s-4) 0 var(--s-2); background: var(--line-2); }
 .bar i { position: absolute; left: 0; top: -1px; height: 3px; border-radius: 1px; background: var(--bone); }
@@ -519,8 +558,9 @@ const CHALLENGES = [
 
 // 하루 체크: 한 번씩 누르는 기록. options는 [id, 이름, 등급] 최대 3개. 등급은 통계의 막대 길이(2 좋음, 1 중간, 0 나쁨).
 // multi: true면 여러 개를 켤 수 있고, 등급 숫자 대신 켠 개수가 등급이 된다. key와 id는 저장되므로 바꾸지 않는다(이름은 바꿔도 된다).
+// cap: 일주일에 몇 번까지 둘지 정해 두고 세는 옵션 { option: 옵션 id, title: 알림과 통계에 쓰는 이름 }. 한 번 고르면 그 줄 아래에 이번 주 횟수가 나온다(없어도 된다. multi 항목에는 못 쓴다).
 const CHECKS = [
-  { key: 'dinner', label: '저녁', options: [['diet', '식단', 2], ['half', '반만 먹음', 1], ['full', '다 먹음', 0]] },
+  { key: 'dinner', label: '저녁', options: [['diet', '식단', 2], ['half', '반만 먹음', 1], ['full', '다 먹음', 0]], cap: { option: 'full', title: '다 먹는 저녁' } },
   { key: 'move', label: '운동', multi: true, options: [['swim', '수영', 1], ['gym', '헬스', 1]] },
   { key: 'spend', label: '지출', options: [['zero', '0원', 2], ['need', '필요한 것만', 1], ['impulse', '충동구매', 0]] },
   { key: 'study', label: '공부', options: [['none', '안 함', 0], ['20', '20분', 1], ['60', '1시간 이상', 2]] },
@@ -529,13 +569,21 @@ const CHECKS = [
 const MIX_CARDS = ['반대로 하면', '10배로 키우면', '10분 안에 끝내려면', '운동에 적용하면', '내 업무 관점에서', '돈을 안 쓰고 하려면',
   '하나를 빼면', '둘을 합치면', '매일 하려면', '이번 주말에 시작하려면', '숫자로 잰다면', '가장 쉬운 방법은'];
 // 확률 단계. 값을 빼거나 바꾸지 않는다: clean()이 목록에 없는 확률의 봉투를 읽지 못한 기록으로 돌려 점수에서 빠진다.
-// 개수를 바꾸면 style.css의 .odds 칸 수(repeat(5))도 바꾼다.
+// 개수를 바꾸면 CSS의 .odds 칸 수(repeat(5))도 바꾼다.
 const PROBS = [10, 30, 50, 70, 90];
 const VERDICT = { done: { label: '성공', o: 1 }, half: { label: '절반', o: 0.5 }, fail: { label: '실패', o: 0 } };
 const REVIEW_GAPS = [3, 7, 14, 30]; // 메모가 다시 나타나는 간격(일)
 const W_MIN = 30, W_MAX = 200, W_PX = 8; // 체중 눈금: 범위(kg), 눈금 한 칸(0.1kg, 독서는 1쪽)의 픽셀
+const AVG_MIN = 3; // 7일 평균을 내는 데 필요한 기록 수(7일 안에 잰 횟수). 더 높이면 며칠 건너뛴 주에 평균이 자주 비고, 낮추면 하루 값과 다를 것이 없다.
+const W_STALE = 3; // 마지막으로 잰 지 이만큼(일) 넘게 지나면 평균 대신 마지막에 잰 값을 보여 준다
+// 목표에 닿는 달은 조심해서 말한다. 첫 기록에서 ETA_AFTER일이 지났고(처음 두 주는 대부분 물이 빠지는 것이다), 4주 전 평균과의 차이가 주당 PACE_MIN kg을 넘을 때만 말한다. 속도는 주당 PACE_MAX kg까지만 친다.
+const ETA_AFTER = 42, PACE_MIN = 0.25, PACE_MAX = 1;
+// 확률별 지난 결과. CALIB_MIN번부터 횟수로, CALIB_PCT번부터 성공률로 보여 준다(그 전의 %는 한두 번에 크게 흔들린다). 최근 CALIB_LAST번까지만 센다.
+const CALIB_MIN = 5, CALIB_PCT = 20, CALIB_LAST = 30;
+const CAPS = [1, 2, 3]; // 일주일 횟수(CHECKS의 cap)로 고를 수 있는 값. 값을 빼지 않는다: 그 값을 골라 둔 설정이 '안 정함'으로 읽히고 다시 묻지도 않는다.
 const P_MAX = 2000; // 책 한 권의 최대 쪽수. 전체 쪽수를 모르는 책의 눈금 끝이기도 하다.
 const GOALS = [6, 12, 24]; // 한 해 독서 목표로 고를 수 있는 권수
+const PAGES_PER_BOOK = 300; // 목표 권수를 하루 쪽수로 바꿔 말할 때 한 권으로 치는 쪽수(어림값)
 const DAY_STARTS_AT = 4; // 새벽 4시 전은 전날로 친다. 자정을 넘겨 봉인해도 하루가 밀리지 않는다.
 const BACKUP_EVERY = 14; // 백업한 지 이만큼(일) 지나면 오늘 화면 아래에 알린다.
 
@@ -547,7 +595,7 @@ const fmt = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.g
 function parse(ds) { const [y, m, d] = ds.split('-').map(Number); return new Date(y, m - 1, d, 12); }
 function addDays(ds, n) { const d = parse(ds); d.setDate(d.getDate() + n); return fmt(d); }
 function today() { return addDays(fmt(new Date(Date.now() - DAY_STARTS_AT * 36e5)), debugOffset()); } // 기기의 현지 날짜
-const dayNum = (ds) => Math.round(parse(ds).getTime() / 864e5);
+const dayNum = (ds) => { const [y, m, d] = ds.split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5; }; // 날짜의 일련번호. UTC로 세어 서머타임이 있는 곳에서도 하루가 어긋나지 않는다.
 const diffDays = (a, b) => dayNum(b) - dayNum(a);
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 const longDate = (ds) => { const d = parse(ds); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; };
@@ -558,13 +606,14 @@ function rng(seed) { let a = hash(seed); return () => { a |= 0; a = a + 0x6D2B79
 const pick = (arr, r) => arr[Math.floor(r() * arr.length)];
 
 /* ---------- 2. STORE ---------- */
-const COLLECTIONS = ['envelopes', 'days', 'memos', 'custom', 'books', 'goals'];
+const COLLECTIONS = ['envelopes', 'days', 'memos', 'custom', 'books', 'goals', 'prefs'];
 // unread: 이 버전이 읽지 못한 레코드를 버리지 않고 그대로 들고 다니는 곳. 나중 버전이 다시 읽을 수 있다.
-const emptyState = () => ({ schemaVersion: SCHEMA, envelopes: {}, days: {}, memos: {}, custom: {}, books: {}, goals: {}, unread: {} });
+const emptyState = () => ({ schemaVersion: SCHEMA, envelopes: {}, days: {}, memos: {}, custom: {}, books: {}, goals: {}, prefs: {}, unread: {} });
 // blocked: 이 브라우저가 저장을 막는다. locked: 읽을 수 없는 기록이 있어서 덮어쓰지 않는다. dropped: 이번에 새로 읽지 못한 레코드 수.
 const store = { blocked: false, locked: null, dropped: 0, update: false }; // update: 새 버전을 받아 두었다
-const isDate = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
-const isId = (s) => typeof s === 'string' && /^[\w.:-]{1,80}$/.test(s) && s !== '__proto__';
+const isDate = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && fmt(parse(s)) === s; // 실제로 있는 날짜만(0026-12-20이나 2026-02-31은 아니다)
+const isId = (s) => typeof s === 'string' && /^[\w.:-]{1,80}$/.test(s) && !(s in Object.prototype); // constructor, toString 같은 이름은 id로 받지 않는다
+const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const KNOWN = Object.keys(emptyState()); // 이 버전이 아는 최상위 키. 나머지는 손대지 않고 들고 다닌다.
 const plainKey = (k) => !KNOWN.includes(k) && k !== 'exportedAt' && k !== '__proto__';
 const str = (v, max) => typeof v === 'string' ? v.slice(0, max || 300) : '';
@@ -594,7 +643,8 @@ function clean(coll, r) {
       checks[k] = Array.isArray(v) ? v.filter(isId).slice(0, 12) : isId(v) ? v : null;
     }
     // reads: 그날 책마다 어디까지 읽었나 { 책 id: 쪽 }. read는 하루에 한 권만 적던 옛 모양이라 reads로 옮긴다.
-    const from = isObj(r.reads) ? r.reads : isObj(r.read) && isId(r.read.book) ? { [r.read.book]: r.read.page } : {}, reads = {};
+    const from = Object.assign({}, isObj(r.reads) ? r.reads : null), reads = {};
+    if (isObj(r.read) && isId(r.read.book) && Number(r.read.page) >= 0 && !(Number(from[r.read.book]) >= Number(r.read.page))) from[r.read.book] = r.read.page; // 옛 버전 화면이 나중에 적었을 수 있다: 더 멀리 읽은 쪽을 남긴다
     for (const k of Object.keys(from).slice(0, 40)) { const n = Math.round(Number(from[k])); if (isId(k) && from[k] != null && n >= 0) reads[k] = Math.min(P_MAX, n); }
     delete out.read;
     return Object.assign(out, { weight: w >= W_MIN && w <= W_MAX ? Math.round(w * 10) / 10 : null, wSkip: !!r.wSkip, checks, reads });
@@ -602,13 +652,28 @@ function clean(coll, r) {
   if (coll === 'books') { // 상태: 읽는 중(하나), 덮어 둠(paused), 다 읽음(finishedOn), 삭제(deleted)
     if (typeof r.title !== 'string' || !r.title.trim() || !isDate(r.startedOn)) return null;
     const n = Math.round(Number(r.pages)), pages = n >= 1 && n <= P_MAX ? n : null, from = Math.round(Number(r.startPage));
+    // 첫 버전에는 덮어 두기가 없어서 '그만 읽기'가 deleted로만 남았다(삭제한 날도, paused도 없다). 다 읽지 않은 그런 책은 덮어 둔 책으로 되살린다.
+    // 그다음 버전의 '삭제'도 삭제한 날을 적지 않았지만 덮어 둔 책(paused)과 다 읽은 책에만 있었다. 그것은 지운 대로 둔다.
+    const revived = !!r.deleted && !isDate(r.deletedOn) && !isDate(r.finishedOn) && !r.paused, deleted = !!r.deleted && !revived;
     return Object.assign(out, { title: str(r.title, 60), pages, startPage: from >= 1 && from <= (pages || P_MAX) ? from : 0, // startPage: 이 앱에 적기 전에 이미 읽은 쪽
-      paused: !!r.paused, finishedOn: isDate(r.finishedOn) ? r.finishedOn : null, reopenedOn: isDate(r.reopenedOn) ? r.reopenedOn : null, deleted: !!r.deleted }); // reopenedOn: 다 읽음을 되돌린 날
+      paused: !!r.paused || revived, finishedOn: isDate(r.finishedOn) ? r.finishedOn : null, reopenedOn: isDate(r.reopenedOn) ? r.reopenedOn : null, deleted, // reopenedOn: 다 읽음을 되돌린 날
+      // deletedOn: 삭제한 날(옛 버전에서 지운 책에는 없다). 병합에서 나중에 지운 쪽을 가릴 때 쓴다. 지운 책의 쪽수는 날짜가 있든 없든 합계에서 뺀다.
+      deletedOn: deleted && isDate(r.deletedOn) ? r.deletedOn : null,
+      // jump: 다 읽음이 마지막 쪽으로 건너뛴 날과, 그날 그 전에 적혀 있던 쪽(없었으면 null). 되돌릴 때 쓴다.
+      jump: isObj(r.jump) && isDate(r.jump.on) ? { on: r.jump.on, was: r.jump.was == null ? null : Math.max(0, Math.round(Number(r.jump.was)) || 0) } : null });
   }
   if (coll === 'goals') { // id는 'read-연도'
     const n = Math.round(Number(r.books));
     if (!/^read-\d{4}$/.test(r.id) || !(n >= 1 && n <= 365)) return null;
     return Object.assign(out, { books: n });
+  }
+  if (coll === 'prefs') { // 설정. id마다 레코드 하나: 'weight'(목표 체중), 'cap-' + 체크 key(일주일 횟수). 모르는 id는 그대로 들고 다닌다(나중 버전의 설정).
+    if (/^cap-/.test(r.id)) out.n = CAPS.includes(Number(r.n)) ? Number(r.n) : 0; // n: 일주일에 몇 번까지. 0은 '안 정함'(물어봤고 정하지 않았다)
+    if (r.id === 'weight') { // goal: 목표 체중(kg) 또는 null. from: 목표를 정할 때의 체중. 빼는 목표인지 찌우는 목표인지를 이것으로 안다.
+      const kg = (v) => { const n = Math.round(Number(v) * 10) / 10; return v != null && n >= W_MIN && n <= W_MAX ? n : null; };
+      out.goal = kg(r.goal); out.from = kg(r.from);
+    }
+    return out;
   }
   if (coll === 'memos') {
     if (!isDate(r.createdOn) || typeof r.text !== 'string' || !r.text.trim()) return null;
@@ -638,7 +703,7 @@ function normalize(raw) {
   }
   // 이 버전이 모르는 최상위 키(나중 버전이 더한 묶음)는 그대로 둔다. 저장과 백업에 실려 다닌다.
   if (isObj(raw)) for (const k of Object.keys(raw)) if (plainKey(k)) st[k] = raw[k];
-  if (raw && isObj(raw.unread)) for (const k of Object.keys(raw.unread)) if (!COLLECTIONS.includes(k) && k !== '__proto__') st.unread[k] = raw.unread[k];
+  if (raw && isObj(raw.unread)) for (const k of Object.keys(raw.unread)) if (!COLLECTIONS.includes(k) && k !== '__proto__' && isObj(raw.unread[k])) st.unread[k] = raw.unread[k];
   return { st, dropped };
 }
 // 디스크를 읽는다. null: 저장 불가. {bad}: 있지만 읽을 수 없다(절대 덮어쓰지 않는다).
@@ -661,11 +726,18 @@ function load() {
   return d.st;
 }
 let S = load();
-// 저장. 다른 탭이 그사이에 쓴 기록을 잃지 않도록 디스크와 먼저 합친다. force는 전부 지울 때만.
+// 디스크의 기록을 S에 합친다. 디스크를 읽을 수 없으면 잠그고 false(그 뒤로는 쓰지 않는다).
+function syncDisk() {
+  const d = readDisk();
+  if (d && d.bad) { store.locked = d.bad; keepRescue(d.raw); return false; }
+  if (d && d.raw) absorb(d.st, false);
+  return true;
+}
+// 저장. 다른 탭이 그사이에 쓴 기록을 잃지 않도록 디스크와 먼저 합친다. force는 합치지 않고 S를 그대로 쓴다(전부 지울 때, 방금 합친 직후).
 function save(force) {
   if (store.locked) return;
   try {
-    if (!force) { const d = readDisk(); if (d && d.bad) { store.locked = d.bad; keepRescue(d.raw); return; } if (d && d.raw) absorb(d.st, false); }
+    if (!force && !syncDisk()) return;
     localStorage.setItem(KEY, JSON.stringify(S));
     store.blocked = false;
   } catch (e) { store.blocked = true; }
@@ -679,12 +751,14 @@ function mergeRecord(c, a, b, smart) {
   const bump = (rec, patch) => Object.assign({}, rec, patch, { updatedAt: newer.updatedAt + 1 });
   if (c === 'days') { // 한쪽에만 있는 체중, 체크, 책별 독서 기록을 살린다
     const checks = Object.assign({}, older.checks), weight = newer.weight != null ? newer.weight : older.weight, reads = Object.assign({}, older.reads, newer.reads);
-    for (const k of Object.keys(newer.checks)) if (newer.checks[k] != null || !(k in checks)) checks[k] = newer.checks[k];
+    for (const k of Object.keys(newer.checks)) checks[k] = newer.checks[k]; // 새 쪽이 건드린 항목은 새 쪽 값(껐으면 꺼진 채로). 건드리지 않은 항목만 옛 쪽에서 온다.
     if (weight === newer.weight && JSON.stringify(checks) === JSON.stringify(newer.checks) && Object.keys(reads).length === Object.keys(newer.reads).length) return newer;
     return bump(newer, { weight, checks, reads });
   }
-  if (c === 'books' && !!a.finishedOn !== !!b.finishedOn) { // 다 읽었다고 적은 쪽이 남는다. 그 뒤에 되돌린 기록이 있으면 되돌린 쪽이 남는다.
-    const done = a.finishedOn ? a : b, open = done === a ? b : a, keep = open.reopenedOn && open.reopenedOn >= done.finishedOn ? open : done;
+  if (c === 'books' && !!a.finishedOn !== !!b.finishedOn) { // 다 읽었다고 적은 쪽이 남는다. 그 뒤에 되돌렸거나 지운 기록이 있으면 그쪽이 남는다.
+    const done = a.finishedOn ? a : b, open = done === a ? b : a;
+    const later = open === newer && (!!open.deletedOn || open.reopenedOn === done.finishedOn); // 더 나중에 지웠거나, 같은 날 되돌린 것이 더 새 기록이다
+    const keep = later || (open.reopenedOn && open.reopenedOn > done.finishedOn) ? open : done;
     return keep === newer ? newer : bump(keep, {});
   }
   if (c === 'envelopes' && !!a.verdict !== !!b.verdict) { // 결과를 누른 쪽이 남는다
@@ -710,15 +784,16 @@ function absorb(other, smart) {
   }
   if (other.unread) for (const c of Object.keys(other.unread)) { // 읽지 못한 레코드는 양쪽 것을 모두 남긴다
     const held = other.unread[c]; if (!isObj(held) || c === '__proto__') continue;
-    S.unread[c] = S.unread[c] || {};
-    for (const k of Object.keys(held)) if (!(k in S.unread[c]) && k !== '__proto__') S.unread[c][k] = held[k];
+    if (!own(S.unread, c) || !isObj(S.unread[c])) S.unread[c] = {};
+    for (const k of Object.keys(held)) if (!own(S.unread[c], k) && k !== '__proto__') S.unread[c][k] = held[k];
   }
-  for (const k of Object.keys(other)) { // 모르는 묶음: 없으면 받아 오고, 양쪽에 있으면 레코드별로 updatedAt이 큰 쪽을 남긴다
+  // 모르는 묶음: 이 버전은 고치지 않으므로 저장할 때(smart 아님)는 디스크 것이 늘 최신이다. 가져올 때는 없으면 받아 오고, 양쪽에 있으면 레코드별로 updatedAt이 큰 쪽을 남긴다.
+  for (const k of Object.keys(other)) {
     if (!plainKey(k)) continue;
-    if (!(k in S)) { S[k] = other[k]; continue; }
+    if (!smart || !own(S, k)) { S[k] = other[k]; continue; }
     if (!isObj(S[k]) || !isObj(other[k])) continue;
     for (const id of Object.keys(other[k])) {
-      const mine = S[k][id], theirs = other[k][id];
+      const mine = own(S[k], id) ? S[k][id] : undefined, theirs = other[k][id];
       if (id !== '__proto__' && (mine === undefined || (isObj(mine) && isObj(theirs) && Number(theirs.updatedAt) > Number(mine.updatedAt)))) S[k][id] = theirs;
     }
   }
@@ -728,8 +803,10 @@ function importBackup(text) {
   const obj = JSON.parse(text);
   if (isObj(obj) && obj.schemaVersion > SCHEMA) throw new Error('새 버전에서 만든 백업이라 이 버전은 읽지 못해요.');
   if (!isObj(obj) || obj.schemaVersion !== SCHEMA) throw new Error('바통 백업이 아니에요.');
-  const { st, dropped } = normalize(obj), n = absorb(st, true);
-  save(); return { n, dropped };
+  const { st, dropped } = normalize(obj);
+  if (store.locked || !syncDisk()) throw new Error('저장된 기록을 읽을 수 없는 동안에는 가져오지 못해요.');
+  const n = absorb(st, true); // 디스크와 먼저 맞춘 다음에 백업을 합치고, 그 결과를 그대로 쓴다
+  save(true); return { n, dropped };
 }
 const uid = (p) => p + '-' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
 
@@ -775,16 +852,66 @@ const judgedOn = (ds) => envelopes().filter(e => e.openedOn === ds).sort((a, b) 
 const lastProb = () => { const e = envelopes().sort((a, b) => a.sealedOn < b.sealedOn ? 1 : -1)[0]; return e ? e.prob : null; };
 const weights = () => Object.values(S.days).filter(d => d.weight != null).sort((a, b) => a.id < b.id ? -1 : 1);
 const lastWeight = (before) => weights().filter(w => w.id < before).pop();
+// 체중은 하루하루 물과 식사로 흔들린다. 방향은 7일 평균으로 본다(요일이 한 번씩 들어가서 주말의 출렁임이 상쇄된다).
+// smoothed: 잰 날마다 그날까지 7일 동안 잰 값의 평균 [{ id, weight, n }]. n은 평균에 들어간 기록 수.
+const mean10 = (xs) => Math.round(xs.reduce((s, x) => s + Math.round(x.weight * 10), 0) / xs.length) / 10; // 0.1kg 단위 정수로 더한다. 그래야 선과 숫자의 반올림이 어긋나지 않는다.
+function smoothed(w) {
+  let i = 0;
+  return w.map((x, j) => { const from = addDays(x.id, -6); while (w[i].id < from) i++; return { id: x.id, weight: mean10(w.slice(i, j + 1)), n: j - i + 1 }; });
+}
+// avg7: ds까지 7일의 평균. 그 안에 잰 값이 AVG_MIN개보다 적으면 null. w는 weights()를 이미 구했을 때 넘긴다.
+function avg7(ds, w) {
+  const from = addDays(ds, -6), xs = (w || weights()).filter(x => x.id >= from && x.id <= ds);
+  return xs.length >= AVG_MIN ? mean10(xs) : null;
+}
+const goalKg = () => { const g = S.prefs.weight; return g && g.goal != null ? g.goal : null; };
+// 지금 체중으로 치는 값: 7일 평균, 없으면 마지막에 잰 값, 기록이 없으면 null
+const weightNow = (T) => { const w = weights(), t = weightTrend(T); return t.now != null ? t.now : w.length ? w[w.length - 1].weight : null; };
+// 체중 요약. now: 마지막으로 잰 날의 7일 평균(기록이 모자라거나 잰 지 W_STALE일이 넘었으면 null).
+// week, month: 일주일 전, 4주 전의 7일 평균과의 차이(kg. 그때의 평균이 없으면 null). span: 첫 기록부터 마지막 기록까지의 날수.
+// 일주일 차이는 흔들림과 크기가 비슷하다. 그래서 숫자만 보여 주고, 목표에 닿는 달은 4주 차이로만 셈한다.
+function weightTrend(T) {
+  const w = weights(), last = w[w.length - 1], none = { now: null, week: null, month: null, span: 0 };
+  if (!last || diffDays(last.id, T) > W_STALE) return none;
+  const now = avg7(last.id, w); if (now == null) return none;
+  const since = (days) => { const then = avg7(addDays(last.id, -days), w); return then == null ? null : Math.round((now - then) * 10) / 10; };
+  return { now, week: since(7), month: since(28), span: diffDays(w[0].id, last.id) };
+}
+// 통계의 체중 그래프 아래에 놓는 글. 목표까지 남은 무게와 닿는 달, 그리고 4주 전(아직 없으면 일주일 전)과의 차이. 평가하는 말은 하지 않는다.
+function weightLines(T) {
+  const w = weights(), out = []; if (!w.length) return out;
+  const t = weightTrend(T), goal = goalKg(), cur = weightNow(T);
+  if (goal != null) {
+    const from = S.prefs.weight.from != null ? S.prefs.weight.from : w[0].weight; // 목표를 정할 때의 체중(없으면 첫 기록)
+    const left = Math.round((goal - cur) * 10) / 10, reached = goal <= from ? left >= 0 : left <= 0;
+    let line = reached ? `목표 ${goal.toFixed(1)}kg에 닿았어요` : `목표까지 ${Math.abs(left).toFixed(1)}kg`;
+    const rate = t.month != null ? t.month / 4 : 0; // 주당 변화
+    if (!reached && t.span >= ETA_AFTER && Math.abs(rate) >= PACE_MIN && (rate < 0) === (left < 0)) {
+      const days = Math.ceil(Math.abs(left) / Math.min(Math.abs(rate), PACE_MAX) * 7);
+      if (days <= 728) { const on = parse(addDays(T, days)), y = on.getFullYear() - parse(T).getFullYear(); line += `, 이 속도면 ${y === 1 ? '내년 ' : y > 1 ? on.getFullYear() + '년 ' : ''}${on.getMonth() + 1}월쯤`; }
+    }
+    out.push(line);
+  }
+  const diff = t.month != null ? ['4주 전', t.month] : t.week != null ? ['일주일 전', t.week] : null;
+  if (diff) out.push(diff[1] === 0 ? `${diff[0]}과 같아요` : `${diff[0]}보다 ${delta(diff[1])}kg`);
+  return out;
+}
+// 그 확률로 걸었던 지난 결과 { p, n, done, half, rate }. 최근 CALIB_LAST번까지만 센다(오래 쓰면 옛 기록이 지금의 감을 가리지 않게).
+// 통계의 확률 감각과 봉인 화면이 같이 쓰므로 두 곳의 숫자는 늘 같다. rate는 성공 1, 절반 0.5, 실패 0의 평균(%).
+function calibAt(p, judged) {
+  const g = (judged || envelopes().filter(e => e.verdict)).filter(e => e.prob === p).sort((a, b) => a.opensOn < b.opensOn ? 1 : -1).slice(0, CALIB_LAST);
+  const by = (v) => g.filter(e => e.verdict === v).length;
+  return { p, n: g.length, done: by('done'), half: by('half'), rate: g.length ? Math.round(100 * g.reduce((s, e) => s + VERDICT[e.verdict].o, 0) / g.length) : null };
+}
 function stats() {
   const judged = envelopes().filter(e => e.verdict);
   const by = (v) => judged.filter(e => e.verdict === v).length;
-  const calib = PROBS.map(p => { const g = judged.filter(e => e.prob === p); return { p, n: g.length, rate: g.length ? Math.round(100 * g.reduce((s, e) => s + VERDICT[e.verdict].o, 0) / g.length) : null }; });
-  return { judged: judged.length, done: by('done'), half: by('half'), fail: by('fail'), calib };
+  return { judged: judged.length, done: by('done'), half: by('half'), fail: by('fail'), calib: PROBS.map(p => calibAt(p, judged)) };
 }
 function calibLine() {
   const hi = stats().calib.filter(c => c.p >= 70 && c.n), n = hi.reduce((a, c) => a + c.n, 0);
-  if (n < 3) return null;
-  return '70% 이상 건 날 성공률 ' + Math.round(hi.reduce((a, c) => a + c.rate * c.n, 0) / n) + '%';
+  if (n < 10) return null; // 열 번은 쌓여야 %로 말한다
+  return '70% 이상 건 날 성공률 ' + Math.round(100 * hi.reduce((a, c) => a + c.done + c.half / 2, 0) / n) + '%';
 }
 const aliveMemos = () => Object.values(S.memos).filter(m => m.status === 'alive').sort((a, b) => a.createdOn < b.createdOn ? 1 : a.createdOn > b.createdOn ? -1 : b.updatedAt - a.updatedAt);
 const dueMemos = (T) => aliveMemos().filter(m => m.nextReview <= T).sort((a, b) => a.nextReview < b.nextReview ? -1 : 1);
@@ -806,7 +933,7 @@ const activeBook = () => openBooks().filter(b => !b.paused).sort(byNewest)[0];
 const shelvedBooks = () => { const a = activeBook(); return openBooks().filter(b => b !== a).sort((x, y) => y.updatedAt - x.updatedAt); };
 // { by: 날짜별 읽은 쪽수(책을 합친 것), at: 책별 현재 쪽 }. before를 주면 그 날짜 전까지만 본다.
 function readLog(before) {
-  const at = {}, by = {};
+  const at = Object.create(null), by = {};
   for (const b of Object.values(S.books)) if (b.startPage) at[b.id] = b.startPage;
   for (const d of Object.values(S.days).sort((a, b) => a.id < b.id ? -1 : 1)) {
     if (before && d.id >= before) break;
@@ -827,6 +954,47 @@ function readYear(year, log) {
   const books = Object.values(S.books).filter(b => !b.deleted && b.finishedOn && b.finishedOn.slice(0, 4) === year).sort((a, b) => a.finishedOn < b.finishedOn ? 1 : -1);
   return { days: days.length, pages: days.reduce((n, d) => n + log.by[d], 0), books };
 }
+// 한 해에 n권을 읽으려면 하루 몇 쪽인가(어림). 6권 5쪽, 12권 10쪽, 24권 20쪽.
+const pagesPerDay = (books) => Math.max(1, Math.round(books * PAGES_PER_BOOK / 365));
+// 요즘 하루에 읽는 쪽수: 최근 28일에 읽은 쪽을 날수로 나눈다. 적기 시작한 지 7일이 안 됐으면 null.
+function readPace(T, log) {
+  const first = Object.keys(log.by).sort()[0]; if (!first) return null;
+  const span = Math.min(28, diffDays(first, T) + 1); if (span < 7) return null;
+  let n = 0; for (let i = 0; i < span; i++) n += log.by[addDays(T, -i)] || 0;
+  return n / span;
+}
+const monday = (ds) => addDays(ds, -((parse(ds).getDay() + 6) % 7)); // 그 날이 든 주의 월요일
+// 일주일 횟수(CHECKS의 cap). capN: 사용자가 고른 횟수. null은 아직 묻지 않음, 0은 안 정함.
+const capChecks = () => CHECKS.filter(c => c.cap && !c.multi);
+const capN = (c) => { const r = S.prefs['cap-' + c.key]; return r ? r.n : null; };
+const capLabel = (c) => (c.options.find(o => o[0] === c.cap.option) || [])[1] || '';
+// from부터 to까지: 그 체크를 적은 날 수(logged)와 cap 옵션을 고른 날 수(used)
+function capCount(c, from, to) {
+  let logged = 0, used = 0;
+  for (let d = from; d <= to; d = addDays(d, 1)) { const v = S.days[d] ? S.days[d].checks[c.key] : null; if (v != null) logged++; if (v === c.cap.option) used++; }
+  return { logged, used };
+}
+// 끝난 주(월~일)를 최근 12주까지, 오래된 것부터. 'kept' 지킨 주, 'over' 넘은 주, null 기록이 모자란 주(그 체크를 적은 날이 5일 미만).
+// 지난 일은 저장하지 않으므로 횟수를 바꾸면 지난 주도 새 횟수로 다시 본다.
+function capWeeks(c, T) {
+  const n = capN(c), f = firstDay(), out = []; if (!n || !f) return out;
+  for (let i = 12; i >= 1; i--) { const from = addDays(monday(T), -7 * i), to = addDays(from, 6); if (to < f) continue; const r = capCount(c, from, to); out.push(r.used > n ? 'over' : r.logged >= 5 ? 'kept' : null); }
+  return out;
+}
+// 월요일에만 보여 주는 지난주(월~일) 한두 줄. 평가하는 말 없이 숫자만 적는다. 기록이 없는 항목은 뺀다.
+// 앱을 쓴 지 한 주가 안 됐거나(지난주 월요일보다 늦게 시작) 지난주에 무언가 적은 날이 4일이 안 되면 보여 주지 않는다(빈 배열).
+function lastWeekLines(T) {
+  const f = firstDay(), from = addDays(T, -7), to = addDays(T, -1);
+  if (parse(T).getDay() !== 1 || !f || f > from) return [];
+  const by = readLog().by, days = Array.from({ length: 7 }, (_, i) => addDays(from, i));
+  if (days.filter(d => { const x = S.days[d]; return (x && (x.weight != null || checkNames(x).length)) || by[d] > 0; }).length < 4) return [];
+  const kg = avg7(to), before = avg7(addDays(to, -7)), diff = kg != null && before != null ? Math.round((kg - before) * 10) / 10 : null, rest = [];
+  for (const c of capChecks()) { const r = capCount(c, from, to); if (capN(c) && r.logged) rest.push(`${c.label} ${capLabel(c)} ${r.used}번`); }
+  const judged = envelopes().filter(e => e.verdict && e.opensOn >= from && e.opensOn <= to), pages = days.reduce((n, d) => n + (by[d] || 0), 0);
+  if (judged.length) rest.push(`미션 ${judged.length}번 중 성공 ${judged.filter(e => e.verdict === 'done').length}번`);
+  if (pages > 0) rest.push(`독서 ${pages}쪽`);
+  return (kg != null ? [`체중 평균 ${kg.toFixed(1)}kg` + (diff == null ? '' : diff === 0 ? ', 그 전 주와 같아요' : `, 그 전 주보다 ${delta(diff)}`)] : []).concat(rest.length ? [rest.join(', ')] : []);
+}
 // 마지막 백업 뒤 지난 날수. 한 번도 안 했으면 null. 이 기기에만 저장한다(기록과 함께 옮겨 다니지 않는다).
 function backupAge(T) { try { const d = localStorage.getItem(BACKUP_KEY); return isDate(d) ? Math.max(0, diffDays(d, T)) : null; } catch (e) { return null; } }
 
@@ -836,11 +1004,13 @@ const $ = (id) => document.getElementById(id);
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 // ui: 저장하지 않는 화면 상태. dayUi()는 날짜가 바뀌면 처음으로 돌아가는 것들. draft: 입력 중인 값(입력칸 id가 키).
 const dayUi = () => ({ sel: null, own: false, ownCat: CATS[0], prob: null, reroll: 0, note: false, reseal: false, editWeight: false, typeWeight: false, editRead: false, mix: null });
-const ui = Object.assign({ tab: 'today', day: today(), anim: null, confirm: null, open: null, more: 30, shownScore: null, bookEdit: false, goalEdit: false }, dayUi());
+const ui = Object.assign({ tab: 'today', day: today(), anim: null, confirm: null, open: null, more: 30, shownScore: null, bookEdit: false, goalEdit: false, guide: false, wGoal: false }, dayUi());
 const draft = {};
 const DAY_DRAFTS = ['w', 'pg', 'weight', 'own', 'msg'];
 let fx = null; // 이번 render에서만 재생할 애니메이션 이름
 let drawnAt = 0; // 마지막으로 화면을 그린 시각. 바로 뒤의 탭이 새 버튼에 떨어지는 것을 막는 데 쓴다.
+let lastTap = null; // 그 화면을 그리게 한 탭의 자리와 버튼 { x, y, key }. 탭이 아닌 일(타이머, 다른 창)로 그렸으면 null.
+let heldTap = null; // 방금 처리한 탭. 액션이 나중에(복사가 끝난 뒤) 스스로 다시 그릴 때 lastTap으로 넘겨준다.
 const val = (id) => String(draft[id] || '').trim();
 const input = (id, ph, max, label) => `<input class="field" type="text" id="${id}" maxlength="${max || 80}" placeholder="${esc(ph)}" aria-label="${esc(label || ph)}" value="${esc(draft[id] || '')}" autocomplete="off" enterkeyhint="done">`;
 // 탭 키는 화면 함수 이름과 짝이다. 주의: 'book'은 기록 탭(viewBook, 봉투 장부)이고 책이 아니다. 책은 'read'(viewRead), 통계는 'me'(viewMe).
@@ -858,7 +1028,7 @@ function render() {
     console.error(e);
     $('app').innerHTML = `<div class="notice"><b>화면을 띄우지 못했어요.</b>${esc(e.message)}<div class="row"><button class="btn btn-line" data-act="copyBackup">백업 복사</button><button class="btn btn-line" data-act="reset">${ui.confirm === 'reset' ? '한 번 더 누르면 삭제' : '초기화'}</button></div></div>`;
   }
-  drawnAt = Date.now();
+  drawnAt = Date.now(); lastTap = null;
 }
 function draw() {
   fx = ui.anim; ui.anim = null;
@@ -872,7 +1042,7 @@ function draw() {
   else if (store.blocked) h += `<p class="notice">이 브라우저에서는 저장이 안 돼요. 닫기 전에 통계 탭에서 백업을 복사하세요.</p>`;
   else if (store.dropped) h += `<p class="notice">읽지 못한 기록 ${store.dropped}개가 있어요. 지우지 않고 그대로 보관해요.</p>`;
   if (store.update) h += `<div class="notice">새 버전을 받았어요.<div class="row"><button class="btn btn-line" data-act="reload">지금 적용</button></div></div>`;
-  $('app').innerHTML = h + `<main class="main">` + ({ today: viewToday, book: viewBook, read: viewRead, memo: viewMemo, me: viewMe }[ui.tab] || viewToday)(T) + `</main>`;
+  $('app').innerHTML = h + `<main class="main">` + (ui.guide ? viewGuide : { today: viewToday, book: viewBook, read: viewRead, memo: viewMemo, me: viewMe }[ui.tab] || viewToday)(T) + `</main>`;
   afterDraw(score);
 }
 function afterDraw(score) {
@@ -890,20 +1060,38 @@ function viewToday(T) {
   const sealedNow = sealed && !ui.reseal && !env, weighing = ui.editWeight || !(day && (day.weight != null || day.wSkip));
   let h = '';
   if (!envelopes().length) h += `<section class="intro"><h2>바통</h2><ol class="how">
-    <li><b>밤</b><span>내일 미션 하나, 확률 선택, 봉인</span></li><li><b>아침</b><span>봉투 열기, 체중</span></li><li><b>밤</b><span>결과 누르기, 다음 봉인</span></li></ol></section>`;
+    <li><b>밤</b><span>내일 미션 하나, 확률 선택, 봉인</span></li><li><b>아침</b><span>봉투 열기, 체중</span></li><li><b>밤</b><span>결과 누르기, 다음 봉인</span></li></ol><button class="link" data-act="guide">사용법 보기${icon('right')}</button></section>`;
   if (sealedNow) h += sealedBlock(sealed);
   if (env) h += missionCard(env, T);
   else if (judged) h += missionCard(judged, T);
   h += weightBlock(T, day, !!env || !!sealedNow);
-  if (!(env && weighing)) h += readBlock(T) + checksBlock(day); // 아침에 체중을 재는 동안은 나머지를 숨겨 화면을 짧게 둔다
+  if (!(env && weighing)) h += readBlock(T) + checksBlock(day, T); // 아침에 체중을 재는 동안은 나머지를 숨겨 화면을 짧게 둔다
   if (!env && !sealedNow) h += composer(T, sealed);
-  const memo = dueMemos(T)[0], age = backupAge(T), year = T.slice(0, 4);
-  if (T.slice(5) <= '01-07' && !S.goals['read-' + year]) h += `<section class="nudge"><p class="nudge-k">${year}년 독서 목표</p>${goalRow(year)}</section>`; // 새해 첫 주에만 묻는다
-  if (memo) h += `<section class="nudge"><p class="nudge-k">${diffDays(memo.createdOn, T)}일 전 메모</p><p class="nudge-t">${esc(memo.text)}</p>
-    <div class="row"><button class="btn btn-line" data-act="mKeep" data-id="${esc(memo.id)}">남기기</button><button class="btn btn-quiet" data-act="mDrop" data-id="${esc(memo.id)}">버리기</button></div></section>`;
-  else if (!store.locked && envelopes().length >= 5 && (age == null || age >= BACKUP_EVERY)) h += `<section class="nudge"><p class="nudge-k">${age == null ? '아직 백업한 적이 없어요' : '백업한 지 ' + age + '일 지났어요'}</p>
+  return h + nudgeBlock(T);
+}
+// 오늘 화면 맨 아래의 알림 한 칸. 하루에 하나만 보인다. 위에서부터 먼저 맞는 것 하나:
+// 월요일의 지난주(그날만 있고 누를 것이 없다), 새해 독서 목표, 백업, 일주일 횟수 정하기(한 번만 묻는다), 다시 볼 메모.
+// 백업이 메모보다 앞이다: 다시 볼 메모가 날마다 있어도 백업 알림이 가려지지 않게. 가려진 것은 앞의 것을 처리하거나 다음 날이 되면 나온다.
+function nudgeBlock(T) {
+  const year = T.slice(0, 4), age = backupAge(T), week = lastWeekLines(T);
+  if (week.length) return `<section class="nudge is-week"><p class="nudge-k">지난주</p><p class="nudge-t">${week.map(esc).join('<br>')}</p></section>`;
+  if (T.slice(5) <= '01-07' && !S.goals['read-' + year]) return `<section class="nudge"><p class="nudge-k">${year}년 독서 목표</p>${goalRow(year)}</section>`; // 새해 첫 주에만 묻는다
+  if (!store.locked && envelopes().length >= 5 && (age == null || age >= BACKUP_EVERY)) return `<section class="nudge"><p class="nudge-k">${age == null ? '아직 백업한 적이 없어요' : '백업한 지 ' + age + '일 지났어요'}</p>
     <div class="row"><button class="btn btn-line" data-act="copyBackup">백업 복사</button></div></section>`;
-  return h;
+  // 그 체크를 7일 적었으면 일주일 횟수를 한 번 묻는다. 고르거나 '안 정함'을 누르면 다시 묻지 않는다.
+  const f = firstDay(), ask = f && capChecks().find(c => capN(c) == null && capCount(c, f, T).logged >= 7);
+  if (ask) { const r = capCount(ask, addDays(T, -13), T);
+    return `<section class="nudge is-cap"><p class="nudge-k">${esc(ask.cap.title)}</p><p class="nudge-t">일주일에 몇 번까지 둘지 고르세요.</p>${r.logged ? `<p class="sub">요즘은 일주일에 ${Math.round(7 * r.used / r.logged)}번쯤</p>` : ''}${capRow(ask)}</section>`; }
+  const memo = dueMemos(T)[0];
+  if (memo) return `<section class="nudge"><p class="nudge-k">${diffDays(memo.createdOn, T)}일 전 메모</p><p class="nudge-t">${esc(memo.text)}</p>
+    <div class="row"><button class="btn btn-line" data-act="mKeep" data-id="${esc(memo.id)}">남기기</button><button class="btn btn-quiet" data-act="mDrop" data-id="${esc(memo.id)}">버리기</button></div></section>`;
+  return '';
+}
+// 일주일 횟수를 고르는 줄. 알림 칸과 통계의 접는 칸이 같이 쓴다.
+function capRow(c) {
+  const n = capN(c);
+  return `<div class="cap-o"><div class="check-o" role="group" aria-label="${esc(c.cap.title)}, 일주일에 몇 번까지">${CAPS.map(x => `<button class="opt ${n === x ? 'is-on' : ''}" data-act="cap" data-k="${c.key}" data-n="${x}" aria-pressed="${n === x}">${x}번</button>`).join('')}</div>
+    <button class="link ${n === 0 ? 'is-set' : ''}" data-act="cap" data-k="${c.key}" data-n="0" aria-pressed="${n === 0}">안 정함</button></div>`;
 }
 function envelopeArt(day, cls) {
   return `<div class="env ${cls}" aria-hidden="true"><div class="env-in"></div><div class="env-slot"><div class="env-card"></div></div>
@@ -935,10 +1123,11 @@ function missionCard(env, T) {
 function weightBlock(T, day, lead) {
   const last = lastWeight(T), has = day && day.weight != null;
   if (!ui.editWeight && (has || (day && day.wSkip))) {
-    const d = has && last ? Math.round((day.weight - last.weight) * 10) / 10 : null;
-    return `<button class="wrow" data-act="wEdit" aria-label="체중 고치기"><span class="wrow-k">체중</span><span class="wrow-v">${has ? day.weight.toFixed(1) + 'kg' : '기록 안 함'}${d != null ? `<span class="wrow-d">${delta(d)}</span>` : ''}</span>${icon('down')}</button>`;
+    const d = has && last ? Math.round((day.weight - last.weight) * 10) / 10 : null, avg = has ? weightTrend(T).now : null;
+    // 평균이 있으면 어제와의 차이 대신 7일 평균을 보여 준다. 하루 차이는 대부분 물과 식사다.
+    return `<button class="wrow" data-act="wEdit" aria-label="체중 ${has ? day.weight.toFixed(1) + 'kg' : '기록 안 함'}${avg != null ? ', 평균 ' + avg.toFixed(1) : ''}, 고치기"><span class="wrow-k">체중</span><span class="wrow-v">${has ? day.weight.toFixed(1) + 'kg' : '기록 안 함'}${avg != null ? `<span class="wrow-d">평균 ${avg.toFixed(1)}</span>` : d != null ? `<span class="wrow-d">${delta(d)}</span>` : ''}</span>${icon('down')}</button>`;
   }
-  const typing = ui.typeWeight || (!weights().length && draft.w == null); // 첫 기록은 숫자로 한 번 적는다. 그다음부터는 눈금이다.
+  const typing = ui.typeWeight || (!last && !has && draft.w == null); // 눈금을 놓을 기준(오늘이나 그 전의 체중)이 없으면 숫자로 적는다. 그다음부터는 눈금이다.
   const start = wStart(T);
   return `<section class="weigh" aria-label="체중"><div class="weigh-head"><h3>체중</h3>${last ? `<span>${diffDays(last.id, T) === 1 ? '어제' : '이전'} ${last.weight.toFixed(1)}</span>` : ''}</div>
     <div class="weigh-row">${typing ? `<span class="weigh-val"><input class="field" type="text" inputmode="decimal" id="weight" maxlength="5" aria-label="체중" placeholder="00.0" value="${esc(draft.weight != null ? draft.weight : ui.typeWeight && start ? start.toFixed(1) : '')}" autocomplete="off" enterkeyhint="done"><small>kg</small></span>`
@@ -947,45 +1136,48 @@ function weightBlock(T, day, lead) {
     ${typing ? '' : rulerHtml('w', start, last ? last.weight : null, '체중')}
     <div class="actions"><button class="btn ${lead ? 'btn-primary' : 'btn-line'}" data-act="wSave">저장</button><button class="btn btn-quiet" data-act="wSkip">${has || (day && day.wSkip) ? '취소' : '건너뛰기'}</button></div></section>`;
 }
-// 눈금 한 줄. 체중과 독서가 같이 쓴다. 가운데 선 아래로 눈금이 지나가고, prev는 지난 기록 자리에 작은 고리로 남는다.
-function rulerHtml(key, value, prev, label) {
+// 눈금 한 줄. 체중과 독서가 같이 쓴다. 가운데 선 아래로 눈금이 지나가고, prev는 지난 기록 자리에 작은 고리로, aim은 거기까지 가 보라는 자리에 짧은 선으로 남는다.
+function rulerHtml(key, value, prev, label, aim) {
   const R = RULERS[key], max = R.max(), n = Math.round((max - R.min) / R.step);
   let labels = '';
   for (let i = 0; i <= n; i += 10) labels += `<b style="left:${i * W_PX}px">${Math.round(R.min + i * R.step)}</b>`;
   return `<div class="ruler-wrap"><div class="ruler" id="${R.el}" role="slider" tabindex="0" aria-label="${label}" aria-valuemin="${R.min}" aria-valuemax="${max}" aria-valuenow="${value.toFixed(R.digits)}" aria-valuetext="${value.toFixed(R.digits)}${R.unit}">
-    <i class="sp"></i><div class="ticks" style="width:${n * W_PX + 1}px">${labels}${prev != null ? `<i class="prev" style="left:${Math.round((prev - R.min) / R.step * W_PX)}px"></i>` : ''}</div><i class="sp"></i></div></div>`;
+    <i class="sp"></i><div class="ticks" style="width:${n * W_PX + 1}px">${labels}${prev != null ? `<i class="prev" style="left:${Math.round((prev - R.min) / R.step * W_PX)}px"></i>` : ''}${aim != null ? `<i class="aim" style="left:${Math.round((aim - R.min) / R.step * W_PX)}px"></i>` : ''}</div><i class="sp"></i></div></div>`;
 }
 // 독서 한 줄: 누르면 쪽수 눈금이 열린다. 어디까지 읽었는지만 맞추면 그날 읽은 양은 계산된다.
 function readBlock(T) {
   const book = activeBook();
   if (!book) return `<button class="wrow" data-act="tab" data-tab="read"><span class="wrow-k">독서</span><span class="wrow-v is-dim">읽을 책 정하기</span>${icon('right')}</button>`;
-  const p = pageNow(book, T);
-  if (!ui.editRead) return `<button class="wrow" data-act="rEdit" aria-label="독서 기록, ${esc(book.title)} ${p.at}쪽"><span class="wrow-k">독서</span><span class="wrow-v"><span class="wrow-t">${esc(book.title)}</span><span class="wrow-p">${p.at}쪽${p.mine ? `<span class="wrow-d">+${Math.max(0, p.at - p.prev)}</span>` : ''}</span></span>${icon('down')}</button>`;
-  const start = pStart();
+  const p = pageNow(book, T), goal = S.goals['read-' + T.slice(0, 4)], floor = goal ? pagesPerDay(goal.books) : 0; // floor: 올해 목표를 하루 쪽수로 바꾼 것. 뒤처져도 늘어나지 않는다.
+  if (!ui.editRead) return `<button class="wrow" data-act="rEdit" aria-label="독서 기록, ${esc(book.title)} ${p.at}쪽${!p.mine && floor ? ', 하루 ' + floor + '쪽' : ''}"><span class="wrow-k">독서</span><span class="wrow-v"><span class="wrow-t">${esc(book.title)}</span><span class="wrow-p">${p.at}쪽${p.mine ? `<span class="wrow-d">+${Math.max(0, p.at - p.prev)}</span>` : floor ? `<span class="wrow-d">하루 ${floor}쪽</span>` : ''}</span></span>${icon('down')}</button>`;
+  const start = pStart(), aim = floor && p.prev + floor <= (book.pages || P_MAX) ? p.prev + floor : null; // 눈금 위의 작은 표시: 지난 기록에서 하루치만큼 간 자리
   return `<section class="weigh is-read" aria-label="독서"><div class="weigh-head"><h3>독서</h3><span>${esc(book.title)}</span></div>
     <div class="weigh-row"><span class="weigh-val"><span id="pVal">${start}</span><small>${book.pages ? ' / ' + book.pages : ''}쪽</small></span>
       <div class="steps"><button class="step" data-act="rStep" data-d="-1" aria-label="1쪽 내리기">${icon('minus')}</button><button class="step" data-act="rStep" data-d="1" aria-label="1쪽 올리기">${icon('plus')}</button></div></div>
-    ${rulerHtml('pg', start, p.prev, '읽은 쪽')}
+    ${rulerHtml('pg', start, p.prev, '읽은 쪽', aim)}
     <div class="actions"><button class="btn btn-line" data-act="rSave">저장</button>${book.pages ? '' : `<button class="btn btn-quiet" data-act="rDone">다 읽음</button>`}<button class="btn btn-quiet" data-act="rCancel">취소</button></div></section>`;
 }
-function checksBlock(day) {
+function checksBlock(day, T) {
   const cur = day ? day.checks : {};
+  // 일주일 횟수를 정해 둔 줄 아래에는 이번 주(월요일부터 오늘까지) 횟수를 적는다. 넘어도 같은 말투, 같은 색이다.
+  const cap = (c) => c.cap && !c.multi && capN(c) ? `<small class="check-cap">이번 주 ${esc(capLabel(c))} ${capCount(c, monday(T), T).used} / ${capN(c)}번</small>` : '';
   return `<div class="checks">${CHECKS.map(c => `<div class="check" role="group" aria-label="${esc(c.label)}"><span class="check-k">${esc(c.label)}</span><div class="check-o">${c.options.map(o => {
     const on = c.multi ? Array.isArray(cur[c.key]) && cur[c.key].includes(o[0]) : cur[c.key] === o[0];
-    return `<button class="opt ${on ? 'is-on' : ''}" data-act="check" data-k="${c.key}" data-o="${o[0]}" aria-pressed="${on}">${esc(o[1])}</button>`; }).join('')}</div></div>`).join('')}</div>`;
+    return `<button class="opt ${on ? 'is-on' : ''}" data-act="check" data-k="${c.key}" data-o="${o[0]}" aria-pressed="${on}">${esc(o[1])}</button>`; }).join('')}</div>${cap(c)}</div>`).join('')}</div>`;
 }
 // 고르지 않아도 미션 하나와 확률이 미리 골라져 있다(미션은 날마다 다른 분류, 확률은 지난번 것). 그대로 봉인해도 된다.
 const selNow = (T, cards) => ui.sel != null && cards[ui.sel] ? ui.sel : dayNum(T) % cards.length;
 const probNow = () => ui.prob || lastProb() || 50;
 function composer(T, sealed) {
   const cards = dealCards(T, ui.reroll), sel = selNow(T, cards), p = probNow();
-  const ready = ui.own ? !!val('own') : !!cards[sel];
+  const ready = ui.own ? !!val('own') : !!cards[sel], was = calibAt(p); // was: 지금 고른 확률로 걸었던 지난 결과(통계의 확률 감각과 같은 숫자)
   let h = `<section class="sec"><div class="sec-head"><h3>내일 미션</h3><div class="links">${ui.own ? '' : `<button class="link" data-act="reroll">${icon('swap')}다른 미션</button>`}<button class="link" data-act="own">${ui.own ? '목록에서 고르기' : icon('pen') + '직접 쓰기'}</button></div></div>`;
   if (ui.own) h += `<div class="own">${input('own', '내일 할 일 하나', 30, '직접 쓰는 미션')}<div class="check-o" role="group" aria-label="분류">${CATS.map(c => `<button class="opt ${ui.ownCat === c ? 'is-on' : ''}" data-act="ownCat" data-c="${esc(c)}" aria-pressed="${ui.ownCat === c}">${esc(c)}</button>`).join('')}</div></div>`;
   else h += `<div class="picks" role="group" aria-label="내일 미션">${cards.map((c, i) => `<button class="pick ${sel === i ? 'is-on' : ''}" data-act="pick" data-i="${i}" aria-pressed="${sel === i}"><i class="pick-r"></i><span class="pick-c">${esc(c.cat)}</span><span class="pick-t">${esc(c.text)}</span></button>`).join('')}</div>`;
   h += `</section><section class="sec"><div class="sec-head"><h3>확률</h3></div>
     <div class="odds" role="group" aria-label="내일 해낼 확률">${PROBS.map(x => `<button class="odd ${p === x ? 'is-on' : ''}" data-act="prob" data-p="${x}" aria-pressed="${p === x}" aria-label="${x}%">${x}</button>`).join('')}</div>
     <p class="payoff"><span>성공 <b>${signed(points({ prob: p, verdict: 'done' }))}</b></span><span>실패 <b>${signed(points({ prob: p, verdict: 'fail' }))}</b></span></p>
+    ${was.n >= CALIB_PCT ? `<p class="sub payoff-was">${p}%에 건 최근 ${was.n}번, 실제 성공률 ${was.rate}%</p>` : was.n >= CALIB_MIN ? `<p class="sub payoff-was">${p}%에 건 ${was.n}번 중 성공 ${was.done}번${was.half ? `, 절반 ${was.half}번` : ''}</p>` : ''}
     ${ui.note ? `<div class="note-in">${input('msg', '봉투에 넣을 한마디', 60)}</div>` : `<button class="add" data-act="note">${icon('plus')}한마디 추가</button>`}
     <button class="btn btn-primary btn-block" data-act="seal" ${ready ? '' : 'disabled'}>봉인</button>
     ${sealed ? `<button class="link center" data-act="resealCancel">취소</button>` : ''}</section>`;
@@ -1054,9 +1246,10 @@ function viewMemo(T) {
 }
 
 /* 독서 */
-function goalRow(year) {
+function goalRow(year, noHint) {
   const g = S.goals['read-' + year];
-  return `<div class="check-o" role="group" aria-label="${year}년 독서 목표">${GOALS.map(n => `<button class="opt ${g && g.books === n ? 'is-on' : ''}" data-act="goal" data-y="${year}" data-n="${n}" aria-pressed="${!!g && g.books === n}">${n}권</button>`).join('')}</div>`;
+  return `<div class="check-o" role="group" aria-label="${year}년 독서 목표">${GOALS.map(n => `<button class="opt ${g && g.books === n ? 'is-on' : ''}" data-act="goal" data-y="${year}" data-n="${n}" aria-pressed="${!!g && g.books === n}">${n}권</button>`).join('')}</div>
+    ${noHint ? '' : `<p class="sub goal-hint">${GOALS.map((n, i) => `${n}권은 ${i ? '' : '하루 '}${pagesPerDay(n)}쪽`).join(', ')}쯤이에요.</p>`}`;
 }
 // 책 목록 한 줄: 제목, 작은 설명, 오른쪽에 되살리는 버튼과 삭제(두 번 눌러야 지워진다)
 function bookRow(b, note, act, label) {
@@ -1065,13 +1258,14 @@ function bookRow(b, note, act, label) {
 }
 function viewRead(T) {
   const year = T.slice(0, 4), next = String(+year + 1), log = readLog(), book = activeBook(), ys = readYear(year, log), goal = S.goals['read-' + year];
-  const yday = diffDays(year + '-01-01', T) + 1, pace = goal ? Math.floor(goal.books * yday / 365) : 0, dec = T.slice(5, 7) === '12'; // 12월에는 올해 목표를 묻지 않고 새해 목표만 묻는다
+  const pace = readPace(T, log), dec = T.slice(5, 7) === '12'; // 12월에는 올해 목표를 묻지 않고 새해 목표만 묻는다
+  const daily = [goal ? `하루 ${pagesPerDay(goal.books)}쪽쯤이면 ${goal.books}권` : '', pace != null ? `요즘 하루 ${pace < 1 ? '1쪽 미만' : Math.round(pace) + '쪽'}` : ''].filter(Boolean).join(', ');
   let h = `<section class="sec"><div class="sec-head"><h2>${year}년 독서</h2>${goal && !ui.goalEdit ? `<button class="link" data-act="goalEdit">${icon('pen')}목표</button>` : ''}</div>
     <div class="total"><span class="total-n">${ys.books.length}</span><span class="total-u">${goal ? '/ ' + goal.books : ''}권</span></div>
     ${goal ? `<div class="shelf" role="img" aria-label="목표 ${goal.books}권 중 ${ys.books.length}권">${Array.from({ length: goal.books }, (_, i) => `<i class="${i < ys.books.length ? 'on' : ''}"></i>`).join('')}</div>` : ''}
-    <p class="plain">읽은 날 ${ys.days}일, ${ys.pages}쪽${goal && pace > 0 ? `<br>목표대로면 지금 ${pace}권` : ''}</p>
+    <p class="plain">읽은 날 ${ys.days}일, ${ys.pages}쪽${daily ? `<br>${daily}` : ''}</p>
     ${ui.goalEdit || (!goal && !dec) ? `<p class="sub goal-q">올해 몇 권 읽을지 고르세요.</p>${goalRow(year)}` : ''}</section>`;
-  if (dec) h += `<section class="sec"><div class="sec-head"><h3>${next}년 목표</h3><span>1월 1일부터 시작</span></div>${goalRow(next)}</section>`; // 새해 목표는 12월부터 미리 정할 수 있다
+  if (dec) h += `<section class="sec"><div class="sec-head"><h3>${next}년 목표</h3><span>1월 1일부터 시작</span></div>${goalRow(next, ui.goalEdit)}</section>`; // 새해 목표는 12월부터 미리 정할 수 있다
   h += `<section class="sec"><div class="sec-head"><h3>읽는 책</h3>${book && !ui.bookEdit ? `<button class="link" data-act="bEdit">${icon('pen')}고치기</button>` : ''}</div>`;
   const num = (id, ph, label) => `<input class="field" type="text" inputmode="numeric" id="${id}" maxlength="4" placeholder="${ph}" aria-label="${label}" value="${esc(draft[id] || '')}" autocomplete="off" enterkeyhint="done">`;
   if (!book || ui.bookEdit) h += `<div class="own">${input('bTitle', '책 제목', 60)}${num('bPages', '전체 쪽수 (몰라도 됨)', '전체 쪽수')}${num('bFrom', '이미 읽은 쪽 (처음부터면 비워 두기)', '이미 읽은 쪽')}
@@ -1092,39 +1286,54 @@ function viewRead(T) {
 function weightChart(T) {
   const w = weights();
   if (w.length < 2) return `<p class="sub">${w.length ? '기록이 2번 쌓이면 선이 그려져요.' : '오늘 탭에서 체중을 기록하면 여기에 그려져요.'}</p>`;
-  const lo = Math.min(...w.map(x => x.weight)), hi = Math.max(...w.map(x => x.weight)), span = (hi - lo) || 1, x0 = dayNum(w[0].id), xs = (dayNum(w[w.length - 1].id) - x0) || 1;
+  // 선은 7일 평균, 점은 최근 4주에 잰 값이다. 평균을 낼 만큼(AVG_MIN) 쌓이기 전에는 잰 값을 그대로 잇는다.
+  const sm = smoothed(w), smooth = sm.some(x => x.n >= AVG_MIN), pts = smooth ? sm : w, dots = smooth ? w.filter(x => diffDays(x.id, T) < 28) : [];
+  const vals = w.concat(pts).map(x => x.weight), lo = Math.min(...vals), hi = Math.max(...vals), span = (hi - lo) || 1, x0 = dayNum(w[0].id), xs = (dayNum(w[w.length - 1].id) - x0) || 1;
   const X = (x) => Math.round(4 + (dayNum(x.id) - x0) / xs * 292), Y = (v) => Math.round(14 + (hi - v) / span * 104);
-  const line = w.map(x => X(x) + ' ' + Y(x.weight)).join(' '), a = w[0], b = w[w.length - 1];
-  return `<svg class="wchart" viewBox="0 0 342 146" role="img" aria-label="체중 변화. 최고 ${hi.toFixed(1)}kg, 최저 ${lo.toFixed(1)}kg">
+  const line = pts.map(x => X(x) + ' ' + Y(x.weight)).join(' '), a = pts[0], b = pts[pts.length - 1];
+  return `<svg class="wchart" viewBox="0 0 342 146" role="img" aria-label="체중 변화. 최고 ${hi.toFixed(1)}kg, 최저 ${lo.toFixed(1)}kg${smooth ? '. 선은 7일 평균' : ''}">
+    ${dots.map(x => `<circle cx="${X(x)}" cy="${Y(x.weight)}" r="2" class="wc-dot"/>`).join('')}
     <line x1="0" x2="304" y1="14" y2="14" class="wc-grid"/><line x1="0" x2="304" y1="118" y2="118" class="wc-grid"/>
     <text x="342" y="18" text-anchor="end" class="wc-lab">${hi.toFixed(1)}</text><text x="342" y="122" text-anchor="end" class="wc-lab">${lo.toFixed(1)}</text>
     <polyline points="${line}" class="wc-line"/><circle cx="${X(a)}" cy="${Y(a.weight)}" r="3" class="wc-start"/>
     <circle cx="${X(b)}" cy="${Y(b.weight)}" r="9" class="wc-halo"/><circle cx="${X(b)}" cy="${Y(b.weight)}" r="4" class="wc-now"/>
-    <text x="4" y="142" class="wc-lab">${md(a.id, T)}</text><text x="296" y="142" text-anchor="end" class="wc-lab">${md(b.id, T)}</text></svg>`;
+    <text x="4" y="142" class="wc-lab">${md(a.id, T)}</text><text x="296" y="142" text-anchor="end" class="wc-lab">${md(b.id, T)}</text></svg>
+    ${smooth ? `<p class="sub wc-key">선은 7일 평균, 점은 최근 4주에 잰 값</p>` : ''}`;
 }
 function viewMe(T) {
   const s = stats(), line = calibLine(), w = weights(), customs = Object.values(S.custom).filter(c => !c.deleted), age = backupAge(T);
-  const d = w.length > 1 ? Math.round((w[w.length - 1].weight - w[0].weight) * 10) / 10 : null, rlog = readLog();
+  const trend = weightTrend(T), cur = weightNow(T), goal = goalKg(), wl = weightLines(T);
+  const d = w.length > 1 ? Math.round((cur - w[0].weight) * 10) / 10 : null, rlog = readLog();
   let h = `<div class="total"><span class="total-n">${totalScore()}</span><span class="total-u">점</span></div>
     <div class="counts"><span>${mark('s')}성공 <b>${s.done}</b></span><span>${mark('h')}절반 <b>${s.half}</b></span><span>${mark('f')}실패 <b>${s.fail}</b></span></div>`;
   h += `<section class="sec"><div class="sec-head"><h3>확률 감각</h3><span class="key"><i class="k-bet"></i>예상<i class="k-act"></i>실제</span></div>
-    <div class="calib">${s.calib.slice().reverse().map(c => `<div class="calib-row ${c.rate == null ? 'is-empty' : ''}"><span class="calib-k">${c.p}</span>
+    <div class="calib">${s.calib.slice().reverse().map(c => `<div class="calib-row ${c.rate == null ? 'is-empty' : c.n < CALIB_MIN ? 'is-thin' : ''}"><span class="calib-k">${c.p}</span>
       <div class="calib-t">${c.rate == null ? '' : `<i class="calib-gap" style="left:${Math.min(c.p, c.rate)}%;width:${Math.abs(c.rate - c.p)}%"></i>`}<i class="calib-bet" style="left:${c.p}%"></i>${c.rate == null ? '' : `<i class="calib-act" style="left:${c.rate}%"></i>`}</div>
       <span class="calib-v">${c.rate == null ? '없음' : c.rate + '%'}</span><span class="calib-n">${c.n}회</span></div>`).join('')}</div>
     ${line ? `<p class="plain">${esc(line)}</p>` : ''}</section>`;
-  h += `<section class="sec"><div class="sec-head"><h3>체중</h3></div>${d != null ? `<div class="wstats"><span class="wstat"><small>시작</small>${w[0].weight.toFixed(1)}</span><span class="wstat is-now"><small>현재</small>${w[w.length - 1].weight.toFixed(1)}</span><span class="wstat is-delta">${delta(d)}</span></div>` : ''}${weightChart(T)}</section>`;
-  h += `<section class="sec"><div class="sec-head"><h3>최근 14일</h3><span>막대가 길수록 잘한 날</span></div><div class="strips">${CHECKS.map(c => { let cells = '';
-      for (let i = 13; i >= 0; i--) { const day = S.days[addDays(T, -i)], g = day ? checkGrade(c, day.checks[c.key]) : null; cells += `<i class="c-${g == null ? 'n' : 'cba'[g]}"></i>`; }
-      return `<div class="strip"><span class="strip-k">${esc(c.label)}</span><div class="strip-c">${cells}</div></div>`; }).join('')}
-      <div class="strip"><span class="strip-k">독서</span><div class="strip-c">${Array.from({ length: 14 }, (_, i) => { const n = rlog.by[addDays(T, i - 13)]; return `<i class="c-${n == null ? 'n' : n >= 20 ? 'a' : n > 0 ? 'b' : 'c'}"></i>`; }).join('')}</div></div>
+  h += `<section class="sec"><div class="sec-head"><h3>체중</h3>${w.length && !ui.wGoal ? `<button class="link" data-act="gEdit">${icon('pen')}${goal != null ? '목표 ' + goal.toFixed(1) : '목표'}</button>` : ''}</div>
+    ${ui.wGoal ? `<div class="own"><input class="field" type="text" inputmode="decimal" id="gKg" maxlength="5" placeholder="목표 체중 (kg)" aria-label="목표 체중" value="${esc(draft.gKg || '')}" autocomplete="off" enterkeyhint="done">
+      <div class="row"><button class="btn btn-line" data-act="gSave">저장</button><button class="btn btn-quiet" data-act="gCancel">취소</button>${goal != null ? `<button class="btn btn-quiet ${ui.confirm === 'gClear' ? 'is-sure' : ''}" data-act="gClear">${ui.confirm === 'gClear' ? '한 번 더 누르면 지워요' : '목표 지우기'}</button>` : ''}</div></div>` : ''}
+    ${d != null ? `<div class="wstats"><span class="wstat"><small>시작</small>${w[0].weight.toFixed(1)}</span><span class="wstat is-now"><small>${trend.now != null ? '7일 평균' : '현재'}</small>${cur.toFixed(1)}</span><span class="wstat is-delta">${delta(d)}</span></div>` : ''}
+    ${weightChart(T)}${wl.length ? `<p class="plain">${wl.map(esc).join('<br>')}</p>` : ''}</section>`;
+  // 독서 막대가 길어지는 쪽수: 그 날이 든 해의 목표의 하루치. 그해 목표가 아직 없으면 전해 것, 그것도 없으면 20쪽.
+  const long = (d) => { const y = +d.slice(0, 4), g = S.goals['read-' + y] || S.goals['read-' + (y - 1)]; return g ? pagesPerDay(g.books) : 20; };
+  const strip = (label, grades) => `<div class="strip"><span class="strip-k">${esc(label)}</span><div class="strip-c">${grades.map(g => `<i class="c-${g == null ? 'n' : 'cba'[g]}"></i>`).join('')}</div></div>`;
+  const last14 = Array.from({ length: 14 }, (_, i) => addDays(T, i - 13));
+  h += `<section class="sec"><div class="sec-head"><h3>최근 14일</h3><span>막대가 길수록 잘한 날</span></div><div class="strips">${CHECKS.map(c => strip(c.label, last14.map(d => S.days[d] ? checkGrade(c, S.days[d].checks[c.key]) : null))).join('')}
+      ${strip('독서', last14.map(d => { const n = rlog.by[d]; return n == null ? null : n >= long(d) ? 2 : n > 0 ? 1 : 0; }))}
       <div class="strip-d" aria-hidden="true"><span>${md(addDays(T, -13))}</span><span>오늘</span></div></div></section>`;
   const fold = (k, label, note, body) => `<div class="fold"><button class="set" data-act="fold" data-k="${k}" aria-expanded="${ui.open === k}"><span>${label}</span>${note ? `<small>${note}</small>` : ''}${icon(ui.open === k ? 'up' : 'down')}</button>${ui.open === k ? `<div class="fold-b">${body}</div>` : ''}</div>`;
   const canShare = typeof navigator.share === 'function', rescue = !!rescueText();
   const noFile = navigator.standalone === true; // 홈 화면에 추가한 아이폰 앱에서는 파일 저장 링크가 동작하지 않는다. 보내기와 복사로 충분하다.
-  h += `<div class="settings">` + fold('cards', '내 미션', customs.length ? customs.length + '개' : '', `<p class="sub">기본 미션 ${CHALLENGES.length}개에 섞여 내일부터 나와요.</p>
+  h += `<div class="settings"><div class="fold"><button class="set" data-act="guide"><span>사용법</span>${icon('right')}</button></div>` + fold('cards', '내 미션', customs.length ? customs.length + '개' : '', `<p class="sub">기본 미션 ${CHALLENGES.length}개에 섞여 내일부터 나와요.</p>
       <div class="own">${input('cText', '미션 한 줄', 30, '새 미션')}<div class="check-o" role="group" aria-label="분류">${CATS.map(c => `<button class="opt ${(draft.cCat || CATS[0]) === c ? 'is-on' : ''}" data-act="cCat" data-c="${esc(c)}" aria-pressed="${(draft.cCat || CATS[0]) === c}">${esc(c)}</button>`).join('')}</div>
       <div class="row"><button class="btn btn-line" data-act="cAdd">추가</button></div></div>
       ${customs.length ? `<ul class="memos">${customs.map(c => `<li class="memo"><p>${esc(c.text)}</p><small>${esc(c.cat)}</small><button class="link ${ui.confirm === 'del:' + c.id ? 'is-sure' : ''}" data-act="cDel" data-id="${esc(c.id)}">${ui.confirm === 'del:' + c.id ? '한 번 더 누르면 삭제' : '삭제'}</button></li>`).join('')}</ul>` : ''}`)
+    + capChecks().map(c => { const n = capN(c), weeks = capWeeks(c, T);
+      return fold('cap-' + c.key, esc(c.cap.title), n ? '주 ' + n + '번' : '안 정함', `<p class="sub">${esc(c.label)} 줄의 ‘${esc(capLabel(c))}’ 횟수를 일주일에 몇 번까지 둘지 정해요. 오늘 탭의 ${esc(c.label)} 줄 아래에 이번 주 횟수가 나와요.</p>${capRow(c)}
+      ${!n ? '' : weeks.length ? `<div class="strip-c cap-w" role="img" aria-label="지난 ${weeks.length}주 가운데 지킨 주 ${weeks.filter(x => x === 'kept').length}">${weeks.map(x => `<i class="c-${x === 'kept' ? 'a' : x === 'over' ? 'b' : 'n'}"></i>`).join('')}</div>
+        <p class="sub">지난 ${weeks.length}주 가운데 지킨 주 ${weeks.filter(x => x === 'kept').length}. 긴 막대는 지킨 주, 짧은 막대는 넘은 주, 빈칸은 기록이 모자란 주예요.</p>` : `<p class="sub">한 주가 지나면 여기에 쌓여요.</p>`}`); }).join('')
     + fold('backup', '백업', age == null ? '안 함' : age === 0 ? '오늘' : age + '일 전', `<p class="sub">기록은 이 기기에만 있어요. 다른 기기로 옮기려면 복사해서 그쪽에 붙여 넣으세요.</p>
       <div class="row"><button class="btn btn-line" data-act="copyBackup">백업 복사</button>${noFile ? '' : `<button class="btn btn-line" data-act="download">파일로 저장</button>`}${canShare ? `<button class="btn btn-line" data-act="share">다른 앱으로 보내기</button>` : ''}</div>
       <textarea class="field" id="importBox" aria-label="백업 붙여 넣기" placeholder="복사한 백업을 여기에 붙여 넣기">${esc(draft.importBox || '')}</textarea>
@@ -1136,9 +1345,84 @@ function viewMe(T) {
   return h;
 }
 
+/* 사용법 */
+// 통계 탭의 '사용법'으로 연다(ui.guide). 점수표와 숫자(시각, 간격, 목표 권수)는 위의 상수와 points()에서 뽑으므로 규칙을 바꾸면 여기도 따라 바뀐다.
+// 버튼 이름을 바꾸거나 기능을 더하면 여기의 문장도 같이 고친다.
+function viewGuide() {
+  const sec = (title, body) => `<section class="sec"><div class="sec-head"><h3>${title}</h3></div>${body}</section>`;
+  const list = (items) => `<ul class="g-list">${items.filter(Boolean).map(x => `<li>${x}</li>`).join('')}</ul>`;
+  const here = location.protocol === 'https:' && !window.claude ? location.origin + location.pathname.replace(/index\.html$/, '') : ''; // 미리보기 안의 주소는 알려 줄 의미가 없다
+  const gaps = REVIEW_GAPS, lastGap = gaps[gaps.length - 1];
+  let h = `<div class="sec-head"><h2>사용법</h2><button class="link" data-act="guide">닫기</button></div>`;
+  h += sec('하루 흐름', `<ol class="how"><li><b>밤</b><span>내일 미션 하나를 고르고, 해낼 확률을 누르고, 봉인해요.</span></li>
+      <li><b>아침</b><span>봉투를 열어 미션을 보고, 체중을 재요.</span></li><li><b>밤</b><span>성공, 절반, 실패 중 하나를 누르고 다음 봉투를 봉인해요.</span></li></ol>`
+    + list(['미션과 확률은 미리 골라져 있어요. 그대로 봉인만 눌러도 돼요.',
+      '‘다른 미션’을 누르면 카드가 바뀌고, ‘직접 쓰기’로 적을 수도 있어요.',
+      '봉인한 날에는 ‘다시 고르기’로 바꿀 수 있어요. 날이 넘어가면 못 바꿔요.',
+      `하루는 새벽 ${DAY_STARTS_AT}시에 넘어가요. 자정을 넘겨 봉인해도 그날 것으로 쳐요.`,
+      '며칠 못 열어도 봉투는 기다려요. 열어서 결과를 누르면 다음 봉투를 봉인할 수 있어요.']));
+  h += sec('점수', `<table class="g-table"><thead><tr><th scope="col">확률</th>${Object.keys(VERDICT).map(k => `<th scope="col">${VERDICT[k].label}</th>`).join('')}</tr></thead><tbody>${PROBS.map(p =>
+      `<tr><th scope="row">${p}%</th>${Object.keys(VERDICT).map(k => `<td>${signed(points({ prob: p, verdict: k }))}</td>`).join('')}</tr>`).join('')}</tbody></table>`
+    + list(['높게 걸수록 성공하면 많이 얻고, 실패하면 많이 잃어요.',
+      `같은 확률로 ${CALIB_MIN}번 이상 걸었으면, 봉인할 때 그 확률로 건 지난 결과가 아래에 나와요. ${CALIB_PCT}번부터는 성공률로 나오고, 최근 ${CALIB_LAST}번까지만 세요.`,
+      '위쪽 세 칸은 연속 봉인이에요. 봉인한 날 한 칸 켜지고, 빠진 날 한 칸 꺼져요. 점수와는 따로예요.']));
+  h += sec('체중', list(['눈금을 밀거나 −, +로 맞추고 ‘저장’을 눌러요. 숫자를 누르면 직접 적을 수 있어요.',
+      '못 잰 날은 ‘건너뛰기’.', '저장한 뒤에도 체중 줄을 누르면 고칠 수 있어요.',
+      `7일 안에 ${AVG_MIN}번 이상 재면 7일 평균이 나와요. 하루 아침의 체중은 물과 식사로 0.5~1kg씩 흔들리니 방향은 평균으로 보세요.`,
+      '‘일주일 전보다’, ‘4주 전보다’는 그때의 7일 평균과 지금 평균의 차이예요. 일주일 차이는 아직 흔들릴 수 있어요.',
+      `통계 탭 체중의 ‘목표’에 목표 체중을 적어 두면 남은 무게가 나와요. 목표에 닿는 달은 ${ETA_AFTER / 7}주쯤 지나고, 4주 동안 뚜렷이 움직였을 때만 나와요.`]));
+  h += sec('하루 체크', list([`${CHECKS.map(c => esc(c.label)).join(', ')} 줄에서 눌러요. 같은 것을 다시 누르면 꺼져요.`]
+    .concat(CHECKS.filter(c => c.multi).map(c => `${esc(c.label)} 줄은 여러 개를 같이 켤 수 있어요.`))
+    .concat(['누르지 않은 줄은 ‘안 했다’가 아니라 기록이 없는 날로 남아요.',
+      '통계 탭의 ‘최근 14일’에 막대로 쌓여요. 길수록 잘한 날이에요.'])
+    .concat(capChecks().map(c => `${esc(c.label)} 줄의 ‘${esc(capLabel(c))}’ 횟수는 일주일에 몇 번까지 둘지 한 번 정해 둘 수 있어요. 정하면 ${esc(c.label)} 줄 아래에 ‘이번 주 ${esc(capLabel(c))} 1 / 2번’처럼 나와요. 월요일부터 일요일까지 세고, 남은 횟수는 다음 주로 넘어가지 않아요.`))
+    .concat(capChecks().length ? ['횟수는 그 줄을 7일 적으면 오늘 탭 아래에서 한 번 물어봐요. 통계 탭 아래에서 바꾸거나 ‘안 정함’으로 끌 수 있어요.'] : [])));
+  h += sec('독서', list(['독서 탭에서 책 제목을 적고 ‘읽기 시작’을 눌러요. 전체 쪽수는 몰라도 돼요.',
+      '읽던 책이면 ‘이미 읽은 쪽’을 적어요. 그 앞은 읽은 양에 넣지 않아요.',
+      '오늘 탭의 독서 줄을 눌러 지금 쪽까지 눈금을 밀고 ‘저장’. 그날 읽은 쪽수는 앞 기록과의 차이로 계산돼요.',
+      '읽는 책은 하나예요. 다른 책으로 바꾸려면 ‘덮어 두기’, 돌아오려면 ‘다시 읽기’.',
+      '‘다 읽음’을 잘못 눌렀으면 다 읽은 책 목록에서 ‘되돌리기’.',
+      `한 해 목표는 ${GOALS.join(', ')}권 중에서 골라요. 12월부터 다음 해 목표를 미리 정할 수 있어요.`,
+      `목표는 하루 쪽수로도 보여 줘요. 한 권을 ${PAGES_PER_BOOK}쪽으로 친 어림값이에요. 그날 적기 전에는 독서 줄에 ‘하루 10쪽’처럼 나오고, 눈금 위의 짧은 선이 그만큼 간 자리예요.`]));
+  h += sec('메모', list([`떠오른 생각을 한 줄 적어 두면 ${gaps[0]}일 뒤 오늘 탭에 다시 나와요.`,
+      `‘남기기’를 누르면 ${gaps.slice(1).join(', ')}일 뒤에 또 나오고, 그다음부터는 ${lastGap}일마다 나와요. ‘버리기’를 누르면 사라져요.`,
+      '‘섞기’는 메모 둘에 조건 하나를 붙여 보여 줘요. 쓸 만하면 ‘메모로 저장’.']));
+  h += sec('기록과 통계', list([`기록 탭은 달력과 날짜별 내역이에요. <span class="g-marks"><span>${mark('s')}성공</span><span>${mark('h')}절반</span><span>${mark('f')}실패</span></span>`,
+      `통계 탭의 ‘확률 감각’은 건 확률(예상)과 실제 성공률을 나란히 보여 줘요. 둘이 가까울수록 감이 맞는 거예요. 확률마다 최근 ${CALIB_LAST}번까지만 세요.`,
+      '통계 탭 아래 ‘내 미션’에서 직접 만든 미션을 기본 미션에 섞을 수 있어요.',
+      `확률 감각에서 속이 빈 점은 아직 ${CALIB_MIN}번이 안 된 확률이에요.`,
+      `월요일에는 오늘 탭 아래에 지난주 체중 평균, ${capChecks().length ? '일주일 횟수, ' : ''}미션, 읽은 쪽수가 나와요. 화요일에는 사라져요.`,
+      `오늘 탭 아래의 알림은 한 번에 하나예요. 지난주, 새해 독서 목표, 백업, ${capChecks().length ? '일주일 횟수 정하기, ' : ''}다시 볼 메모 순서로 나와요.`]));
+  h += sec('백업, 기기 옮기기', list(['기록은 이 기기 안에만 있어요. 서버가 없어서, 기기를 잃거나 앱을 지우면 같이 사라져요.',
+      `통계 탭 ‘백업’에서 ‘백업 복사’를 눌러 메모 앱이나 나에게 보내는 메시지에 붙여 두세요. ${BACKUP_EVERY}일이 지나면 오늘 탭 아래에서 알려 줘요.`,
+      '다른 기기로 옮기려면 그 기기에서 이 앱을 열고, 통계 탭 ‘백업’ 칸에 붙여 넣은 다음 ‘가져오기’.',
+      '가져오기는 덮어쓰지 않고 합쳐요. 양쪽에 다 있는 기록은 나중에 적은 쪽이 남아요.',
+      here ? `주소 <span class="g-addr">${esc(here)}</span>` : '']));
+  h += sec('알림', `<p class="plain">앱은 알림을 보내지 못해요. 서버 없이 이 기기 안에서만 돌아서, 닫혀 있는 동안에는 깨어날 수 없어요. 아이폰의 미리 알림을 쓰세요. 워치에도 같이 떠요.</p>`
+    + `<ol class="g-steps"><li>미리 알림 앱에서 ‘새로운 미리 알림’을 누르고 제목을 ‘바통 봉인’이라고 적어요.</li><li>‘세부사항’에서 ‘시간’을 켜고 자기 전 시각을 골라요.</li>
+      <li>‘반복’을 ‘매일’로 바꾸고 ‘완료’.</li><li>아침에 볼 ‘바통 봉투’도 같은 식으로 하나 더 만들어요.</li>
+      <li>미션을 할 시각이 정해져 있으면 그 시각에 하나 더 두세요. 제목은 내 말로 적어요.</li></ol>`
+    + `<p class="sub">소리가 필요하면 시계 앱의 알람에 레이블을 ‘바통’으로 붙여 매일 반복으로 두세요.</p>`);
+  h += sec('아이폰에서 알아 둘 것', list(['홈 화면에 추가한 앱과 사파리에서 연 화면은 기록을 따로 가져요. 한쪽만 쓰세요.',
+      '홈 화면에서 앱을 지우면 기록도 지워져요. 지우기 전에 백업하세요.',
+      '사파리 설정의 ‘방문 기록 및 웹사이트 데이터 지우기’를 쓰면 기록이 지워질 수 있어요.',
+      '한 번 연 뒤에는 인터넷이 없어도 열려요.']));
+  h += sec('문제가 생기면', list(['‘새 버전을 받았어요’가 뜨면 ‘지금 적용’을 눌러요. 기록은 그대로예요.',
+      '화면이 이상하면 앱을 완전히 닫았다가 다시 열어요.',
+      '‘기록을 건드리지 않고 멈췄어요’가 뜨면 ‘원본 복사’부터 눌러 다른 곳에 붙여 두세요.',
+      '‘초기화’는 모든 기록을 지워요. 직전 기록 한 벌은 ‘백업’ 칸의 ‘보관본 복사’에 남아요.']));
+  return h + `<button class="btn btn-line btn-block g-end" data-act="guide">닫기</button>`;
+}
+
 /* ---------- 5. ACTIONS ---------- */
 let toastTimer;
-function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2200); }
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.hidden = false;
+  // 자판이 올라와 있으면 그 위에 띄운다. 아이폰은 자판이 화면 아래를 덮어도 아래에 고정한 요소를 올려 주지 않는다.
+  const vv = window.visualViewport, gap = vv ? window.innerHeight - vv.height - vv.offsetTop : 0;
+  t.style.bottom = gap > 80 ? Math.round(gap + 14) + 'px' : '';
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2200);
+}
 function buzz(pattern) { try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {} }
 function shake(id) { const el = $(id); if (!el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); el.focus(); buzz(50); }
 // 숫자가 굴러서 바뀐다. 화면에만 보이는 연출이다.
@@ -1170,7 +1454,7 @@ function initRulers() {
     r.addEventListener('keydown', (e) => { const n = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -10, PageUp: 10 }[e.key]; if (!n) return; e.preventDefault(); rulerNudge(key, n); });
     // 마우스: 휠을 굴리거나 잡아끌어서 옮긴다(터치는 브라우저의 스크롤이 맡는다)
     let turned = 0, drag = null;
-    r.addEventListener('wheel', (e) => { e.preventDefault(); turned += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; const n = Math.trunc(turned / 30); if (n) { turned -= n * 30; rulerNudge(key, n); } }, { passive: false });
+    r.addEventListener('wheel', (e) => { if (e.ctrlKey || e.metaKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return; e.preventDefault(); turned += e.deltaY; const n = Math.trunc(turned / 30); if (n) { turned -= n * 30; rulerNudge(key, n); } }, { passive: false }); // 가로로 미는 것은 브라우저의 스크롤에 맡긴다
     r.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' || e.button !== 0) return; drag = { x: e.clientX, left: r.scrollLeft }; try { r.setPointerCapture(e.pointerId); } catch (err) {} });
     r.addEventListener('pointermove', (e) => { if (drag) r.scrollLeft = drag.left - (e.clientX - drag.x); });
     const drop = () => { drag = null; };
@@ -1189,7 +1473,7 @@ function saveDay(patch) {
 }
 // 오늘 이 책을 page쪽까지 읽었다고 적는다(같은 날 다른 책의 기록은 그대로 둔다)
 function logPage(book, page) { const day = S.days[today()]; saveDay({ reads: Object.assign({}, day && day.reads, { [book.id]: page }) }); }
-function finishBook(book) { put('books', Object.assign(book, { finishedOn: today(), paused: false, reopenedOn: null })); }
+function finishBook(book, jump) { put('books', Object.assign(book, { finishedOn: today(), paused: false, reopenedOn: null, jump: jump || null })); }
 function saveRead(finish) {
   const book = activeBook(); if (!book) return;
   const page = rulerClamp(RULERS.pg, pStart());
@@ -1208,8 +1492,9 @@ function reviewMemo(id, action) {
 function backupText() { return JSON.stringify(Object.assign({ exportedAt: new Date().toISOString() }, S), null, 1); }
 function markBackup() { try { localStorage.setItem(BACKUP_KEY, today()); } catch (e) {} }
 async function copy(text, okMsg, isBackup) {
-  try { await navigator.clipboard.writeText(text); if (isBackup) markBackup(); toast(okMsg); if (isBackup) render(); }
-  catch (e) { draft.importBox = text; ui.tab = 'me'; ui.open = 'backup'; render(); toast('복사가 막혀 있어요. 아래 칸에서 직접 복사하세요.'); }
+  const tap = heldTap; // 복사가 끝나 다시 그리면 같은 자리에 다른 버튼이 올 수 있다. 그 자리를 또 두드린 것은 받지 않게 탭을 넘겨준다.
+  try { await navigator.clipboard.writeText(text); if (isBackup) markBackup(); toast(okMsg); if (isBackup) { render(); lastTap = tap; } }
+  catch (e) { draft.importBox = text; ui.tab = 'me'; ui.open = 'backup'; render(); lastTap = tap; toast('복사가 막혀 있어요. 아래 칸에서 직접 복사하세요.'); }
 }
 function doImport(text) {
   try { const r = importBackup(text); draft.importBox = ''; toast((r.n ? r.n + '개 가져왔어요' : '새로 가져올 기록이 없어요') + (r.dropped ? '. ' + r.dropped + '개는 읽지 못했어요' : '')); }
@@ -1218,7 +1503,8 @@ function doImport(text) {
 }
 // 액션이 false를 돌려주면 다시 그리지 않는다.
 const ACTIONS = {
-  tab(b) { Object.assign(ui, { tab: b.dataset.tab, confirm: null, bookEdit: false, goalEdit: false }); window.scrollTo(0, 0); },
+  tab(b) { if (ui.bookEdit) ACTIONS.bEditCancel(); if (ui.wGoal) ACTIONS.gCancel(); Object.assign(ui, { tab: b.dataset.tab, confirm: null, bookEdit: false, goalEdit: false, guide: false }); window.scrollTo(0, 0); },
+  guide() { ui.guide = !ui.guide; ui.confirm = null; window.scrollTo(0, 0); }, // 사용법을 열고 닫는다. 탭을 누르면 닫힌다.
   open() {
     const env = pendingEnvelope(today()); if (!env) return;
     const finish = () => { if (!env.peekedOn) { env.peekedOn = today(); put('envelopes', env); } ui.anim = 'reveal'; };
@@ -1246,8 +1532,8 @@ const ACTIONS = {
     if (v == null) { shake('weight'); toast(W_MIN + '에서 ' + W_MAX + ' 사이 숫자로 적어 주세요'); return false; }
     const last = lastWeight(T);
     saveDay({ weight: v, wSkip: false }); closeWeight();
-    const d = last ? Math.round((v - last.weight) * 10) / 10 : null;
-    toast(d == null ? '저장했어요' : d === 0 ? '이전과 같아요' : '이전보다 ' + delta(d) + 'kg'); buzz(10);
+    const d = last ? Math.round((v - last.weight) * 10) / 10 : null, t = weightTrend(T);
+    toast(t.now != null ? '7일 평균 ' + t.now.toFixed(1) + 'kg' : d == null ? '저장했어요' : d === 0 ? '이전과 같아요' : '이전보다 ' + delta(d) + 'kg'); buzz(10);
   },
   wSkip() { const day = S.days[today()]; if (!(day && (day.weight != null || day.wSkip))) saveDay({ wSkip: true }); closeWeight(); },
   check(b) {
@@ -1290,33 +1576,65 @@ const ACTIONS = {
   rCancel() { ui.editRead = false; draft.pg = null; },
   rSave() { saveRead(false); },
   rDone() { saveRead(true); }, // 전체 쪽수를 모르는 책: 쪽을 적으면서 바로 다 읽음으로
-  bEdit() { const b = activeBook(); if (!b) return; ui.bookEdit = true; draft.bTitle = b.title; draft.bPages = b.pages ? String(b.pages) : ''; draft.bFrom = b.startPage ? String(b.startPage) : ''; },
+  // ui.bookEdit에는 고치는 책의 id를 둔다. 읽는 책이 바뀌어도 다른 책을 고치지 않게 하려는 것이다.
+  bEdit() { const b = activeBook(); if (!b) return; ui.bookEdit = b.id; draft.bTitle = b.title; draft.bPages = b.pages ? String(b.pages) : ''; draft.bFrom = b.startPage ? String(b.startPage) : ''; },
   bEditCancel() { ui.bookEdit = false; draft.bTitle = ''; draft.bPages = ''; draft.bFrom = ''; },
   bSave() {
     const title = val('bTitle'), raw = val('bPages'), n = raw ? Math.round(Number(raw)) : null, rawFrom = val('bFrom'), from = rawFrom ? Math.round(Number(rawFrom)) : 0;
     if (!title) { shake('bTitle'); return false; }
     if (raw && !(n >= 1 && n <= P_MAX)) { shake('bPages'); toast('쪽수는 1에서 ' + P_MAX + ' 사이 숫자로 적어 주세요'); return false; }
     if (rawFrom && !(from >= 0 && from <= (n || P_MAX))) { shake('bFrom'); toast('이미 읽은 쪽은 전체 쪽수보다 작게 적어 주세요'); return false; }
-    const old = ui.bookEdit && activeBook();
-    put('books', old ? Object.assign(old, { title, pages: n, startPage: from }) : { id: uid('book'), title, pages: n, startPage: from, startedOn: today(), paused: false, finishedOn: null, reopenedOn: null, deleted: false });
+    const old = ui.bookEdit && S.books[ui.bookEdit];
+    put('books', old ? Object.assign(old, { title, pages: n, startPage: from }) : { id: uid('book'), title, pages: n, startPage: from, startedOn: today(), paused: false, finishedOn: null, reopenedOn: null, deleted: false, deletedOn: null, jump: null });
     ui.bookEdit = false; draft.bTitle = ''; draft.bPages = ''; draft.bFrom = ''; draft.pg = null; toast(old ? '고쳤어요' : '시작했어요');
   },
   // 다 읽음: 쪽수를 적어 오던 책이면 마지막 쪽까지 읽은 것으로 오늘 기록에 남긴다
-  bFinish(b) { const k = S.books[b.dataset.id]; if (!k) return; if (k.pages && pageNow(k, today()).at > 0) logPage(k, k.pages); finishBook(k); ui.editRead = false; draft.pg = null; toast('다 읽었어요'); },
+  bFinish(b) {
+    const k = S.books[b.dataset.id]; if (!k) return;
+    const logged = Object.values(S.days).some(d => d.reads[k.id] != null); // 한 번도 적지 않은 책(이미 읽은 책을 권수에만 넣는 경우)은 쪽수를 만들지 않는다
+    const T = today(), day = S.days[T]; let jump = null;
+    if (k.pages && logged && pageNow(k, T).at < k.pages) { jump = { on: T, was: day && day.reads[k.id] != null ? day.reads[k.id] : null }; logPage(k, k.pages); }
+    finishBook(k, jump); ui.editRead = false; draft.pg = null; toast('다 읽었어요');
+  },
   bShelve(b) { const k = S.books[b.dataset.id]; if (!k) return; put('books', Object.assign(k, { paused: true })); ui.editRead = false; draft.pg = null; toast('덮어 뒀어요'); },
   bResume(b) { // 읽는 책은 하나다: 지금 읽던 책은 덮어 둔다
     const k = S.books[b.dataset.id]; if (!k) return;
     for (const o of openBooks()) if (o !== k && !o.paused) put('books', Object.assign(o, { paused: true }));
-    put('books', Object.assign(k, { paused: false })); ui.editRead = false; draft.pg = null; toast('읽는 책으로 옮겼어요');
+    put('books', Object.assign(k, { paused: false })); ui.editRead = false; draft.pg = null; if (ui.bookEdit) ACTIONS.bEditCancel(); toast('읽는 책으로 옮겼어요');
   },
-  bUndo(b) { const k = S.books[b.dataset.id]; if (!k) return; put('books', Object.assign(k, { finishedOn: null, reopenedOn: today(), paused: !!activeBook() })); toast('다 읽음을 되돌렸어요'); },
+  bUndo(b) {
+    const k = S.books[b.dataset.id]; if (!k) return;
+    const j = k.jump, day = j && S.days[j.on];
+    if (day && day.reads[k.id] === k.pages) { // 다 읽음이 적어 넣은 마지막 쪽을 그 전 값으로 돌린다
+      const reads = Object.assign({}, day.reads); if (j.was == null) delete reads[k.id]; else reads[k.id] = j.was;
+      put('days', Object.assign({}, day, { reads }));
+    }
+    put('books', Object.assign(k, { finishedOn: null, jump: null, reopenedOn: today(), paused: !!activeBook() })); toast('다 읽음을 되돌렸어요');
+  },
   bDel(b) { // 두 번 눌러야 지운다. 지운 책의 쪽수는 통계에서도 빠진다.
     const k = S.books[b.dataset.id], sure = 'del:' + b.dataset.id; if (!k) return;
     if (ui.confirm !== sure) { ui.confirm = sure; return; }
-    ui.confirm = null; put('books', Object.assign(k, { deleted: true })); toast('삭제했어요');
+    ui.confirm = null; put('books', Object.assign(k, { deleted: true, deletedOn: today() })); toast('삭제했어요');
   },
   goal(b) { const id = 'read-' + b.dataset.y, n = +b.dataset.n; if (!/^read-\d{4}$/.test(id) || !GOALS.includes(n)) return; put('goals', Object.assign(S.goals[id] || { id }, { books: n })); ui.goalEdit = false; buzz(6); toast(b.dataset.y + '년 목표 ' + n + '권'); },
   goalEdit() { ui.goalEdit = true; },
+  // 목표 체중. 한 번 적어 두는 값이라 숫자로 적는다(매일 쓰는 흐름이 아니다).
+  gEdit() { const g = goalKg(); ui.wGoal = true; draft.gKg = g != null ? g.toFixed(1) : ''; ui.anim = 'focusGoal'; },
+  gCancel() { ui.wGoal = false; draft.gKg = ''; },
+  gSave() {
+    const v = wParse(val('gKg'));
+    if (v == null) { shake('gKg'); toast(W_MIN + '에서 ' + W_MAX + ' 사이 숫자로 적어 주세요'); return false; }
+    put('prefs', Object.assign(S.prefs.weight || { id: 'weight' }, { goal: v, from: weightNow(today()) })); ACTIONS.gCancel(); toast('목표 ' + v.toFixed(1) + 'kg');
+  },
+  // 일주일 횟수를 고른다. 0은 '안 정함'(다시 묻지 않는다).
+  cap(b) {
+    const c = capChecks().find(x => x.key === b.dataset.k), n = +b.dataset.n; if (!c || !(n === 0 || CAPS.includes(n))) return;
+    put('prefs', Object.assign(S.prefs['cap-' + c.key] || { id: 'cap-' + c.key }, { n })); buzz(6); toast(n ? '일주일에 ' + n + '번까지' : '정하지 않았어요');
+  },
+  gClear() {
+    if (ui.confirm !== 'gClear') { ui.confirm = 'gClear'; return; }
+    ui.confirm = null; put('prefs', Object.assign(S.prefs.weight || { id: 'weight' }, { goal: null, from: null })); ACTIONS.gCancel(); toast('목표를 지웠어요');
+  },
   mAdd() { if (!val('memoNew')) { shake('memoNew'); return false; } addMemo(val('memoNew'), today()); draft.memoNew = ''; toast('저장했어요'); },
   mKeep(b) { reviewMemo(b.dataset.id, 'keep'); toast('남겼어요'); },
   mDrop(b) { reviewMemo(b.dataset.id, 'drop'); toast('버렸어요'); },
@@ -1371,7 +1689,7 @@ const ACTIONS = {
     try { if (!store.locked && COLLECTIONS.some(c => Object.keys(S[c]).length)) keepRescue(localStorage.getItem(KEY)); } catch (e) {} // 실수로 지워도 한 벌은 남는다
     S = emptyState(); store.locked = null; store.dropped = 0; save(true); try { localStorage.removeItem(DEBUG_KEY); localStorage.removeItem(BACKUP_KEY); } catch (e) {}
     Object.keys(draft).forEach(k => { draft[k] = null; });
-    Object.assign(ui, dayUi(), { confirm: null, tab: 'today', open: null, shownScore: null, bookEdit: false, goalEdit: false }); toast('지웠어요');
+    Object.assign(ui, dayUi(), { confirm: null, tab: 'today', open: null, shownScore: null, bookEdit: false, goalEdit: false, guide: false, wGoal: false }); toast('지웠어요');
   },
   startFresh() {
     if (ui.confirm !== 'fresh') { ui.confirm = 'fresh'; return; }
@@ -1379,7 +1697,7 @@ const ACTIONS = {
   },
 };
 // 되돌리기 어려운 액션. 화면이 바뀐 직후(GUARD_MS 안)에는 받지 않는다: 같은 자리를 두 번 두드렸을 때 새로 나타난 버튼이 눌리는 것을 막는다.
-const GUARDED = ['judge', 'seal', 'reset', 'startFresh', 'mDrop', 'cDel', 'wSave', 'rDone', 'bFinish', 'bShelve', 'bResume', 'bUndo', 'bDel'], GUARD_MS = 350;
+const GUARDED = ['judge', 'seal', 'reset', 'startFresh', 'mDrop', 'cDel', 'wSave', 'rDone', 'bFinish', 'bShelve', 'bResume', 'bUndo', 'bDel', 'gClear'], GUARD_MS = 350, GUARD_PX = 30;
 // 자정을 넘기면 어제 고르던 것을 버리고 오늘 화면으로 돌아간다.
 function dayCheck() {
   const T = today(); if (ui.day === T) return false;
@@ -1388,15 +1706,23 @@ function dayCheck() {
 const actKey = (b) => JSON.stringify(b.dataset);
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled || !ACTIONS[b.dataset.act]) return;
-  if (GUARDED.includes(b.dataset.act) && Date.now() - drawnAt < GUARD_MS) return;
+  if (Date.now() - drawnAt < GUARD_MS) {
+    const risky = GUARDED.includes(b.dataset.act);
+    // 탭으로 그린 화면: 방금 누른 자리를 또 두드린 것만 막는다(같은 버튼을 거듭 누르는 것은 받되, 되돌리기 어려운 액션은 그것도 받지 않는다). 키보드는 자리가 없다.
+    // 탭이 아닌 일로 그린 화면(봉투 열림 등): 되돌리기 어려운 액션을 시간으로 막는다.
+    const same = lastTap && e.detail !== 0 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < GUARD_PX;
+    if (lastTap ? same && (risky || actKey(b) !== lastTap.key) : risky) return;
+  }
   if (b.dataset.act !== 'dbg' && dayCheck()) { render(); toast('날짜가 바뀌었어요. 확인하고 다시 누르세요'); return; }
-  if (!['reset', 'startFresh', 'bDel', 'cDel'].includes(b.dataset.act)) ui.confirm = null; // 다른 것을 누르면 확인 대기를 푼다
+  if (!['reset', 'startFresh', 'bDel', 'cDel', 'gClear'].includes(b.dataset.act)) ui.confirm = null; // 다른 것을 누르면 확인 대기를 푼다
   const key = actKey(b); let out;
+  heldTap = e.detail !== 0 ? { x: e.clientX, y: e.clientY, key } : null;
   try { out = ACTIONS[b.dataset.act](b); } catch (err) { console.error(err); toast('문제가 생겼어요: ' + err.message); }
   if (out === false) return;
   dayCheck(); const want = ui.anim; render();
-  const focusId = { focusWeight: 'weight', focusMsg: 'msg', focusOwn: 'own' }[want];
-  if (focusId) { const el = $(focusId); if (el) { el.focus(); if (want === 'focusWeight' && el.select) el.select(); } return; }
+  if (e.detail !== 0) lastTap = { x: e.clientX, y: e.clientY, key };
+  const focusId = { focusWeight: 'weight', focusMsg: 'msg', focusOwn: 'own', focusGoal: 'gKg' }[want];
+  if (focusId) { const el = $(focusId); if (el) { el.focus(); if ((want === 'focusWeight' || want === 'focusGoal') && el.select) el.select(); } return; }
   // 다시 그리면 포커스가 사라지므로 같은 버튼으로 돌려놓는다. 버튼이 없어졌으면(키보드로 쓸 때) 화면의 첫 버튼으로 간다.
   const again = [...document.querySelectorAll('[data-act]')].find(x => actKey(x) === key && !x.disabled);
   if (again) again.focus({ preventScroll: true });
@@ -1414,7 +1740,7 @@ document.addEventListener('change', (e) => {
   if (e.target.id === 'importFile' && e.target.files[0]) { const f = e.target.files[0]; e.target.value = ''; f.text().then(doImport, () => toast('파일을 읽지 못했어요')); }
 });
 // Enter: 아래 표에 있는 칸은 그 칸의 버튼을 누른 것으로 친다. 표에 없는 칸(직접 쓰는 미션 own, 봉투에 넣는 한마디 msg)은 키보드만 닫는다(실수로 봉인되지 않게).
-const ENTER = { memoNew: 'mAdd', cText: 'cAdd', weight: 'wSave', bTitle: 'bSave', bPages: 'bSave', bFrom: 'bSave' };
+const ENTER = { memoNew: 'mAdd', cText: 'cAdd', weight: 'wSave', gKg: 'gSave', bTitle: 'bSave', bPages: 'bSave', bFrom: 'bSave' };
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter' || e.target.tagName !== 'INPUT' || e.isComposing || e.keyCode === 229) return;
   e.preventDefault();
@@ -1446,7 +1772,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     navigator.serviceWorker.addEventListener('message', (e) => {
       if (e.data !== 'baton-updated' || store.update) return;
       store.update = true;
-      if (!/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) render(); // 글을 쓰는 중이면 다음에 그릴 때 보인다
+      // 글을 쓰는 중이거나 봉투가 열리는 중이면 지금 다시 그리지 않는다. 다음에 그릴 때 보인다.
+      if (!/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') && !document.querySelector('.env.is-opening')) render();
     });
   } catch (e) {}
 }

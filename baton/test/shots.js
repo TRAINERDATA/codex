@@ -22,9 +22,14 @@ require('fs').mkdirSync(OUT, { recursive: true });
     return p;
   }
   const fmt = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  const day = (n) => { const d = new Date(Date.now() - 4 * 36e5); d.setDate(d.getDate() + n); return fmt(d); };
-  // 20일치 기록
-  const S = { schemaVersion: 1, envelopes: {}, days: {}, memos: {}, custom: {}, books: {}, goals: {}, unread: {} };
+  let base = 0; // 예시 기록의 '오늘'을 이만큼(일) 뒤로 민다. 월요일 화면을 찍을 때 쓴다.
+  const day = (n) => { const d = new Date(Date.now() - 4 * 36e5); d.setDate(d.getDate() + n + base); return fmt(d); };
+  // 20일치 기록(체중은 46일치). 목표 체중과 일주일 횟수도 정해 둔다.
+  const build = () => {
+  const S = { schemaVersion: 1, envelopes: {}, days: {}, memos: {}, custom: {}, books: {}, goals: {}, prefs: {}, unread: {} };
+  S.prefs.weight = { id: 'weight', goal: 75, from: 82, updatedAt: 1 };
+  S.prefs['cap-dinner'] = { id: 'cap-dinner', n: 2, updatedAt: 1 };
+  for (let i = 45; i >= 20; i--) S.days[day(-i)] = { id: day(-i), weight: i % 6 === 2 ? null : Math.round((80 + (i - 19) * 0.08 + ((i % 3) - 1) * 0.3) * 10) / 10, wSkip: false, reads: {}, checks: {}, updatedAt: 1 };
   const M = ['계단만 이용', '회사 저녁 안 먹고 집에서 식단', '퇴근 후 책 20분', '무지출 하루', '헬스 후 유산소 15분', '아침 기사 모르는 용어 1개 찾기', '배달, 편의점 0번'];
   const V = ['done', 'done', 'half', 'done', 'fail', 'done', 'done', 'half', 'done', 'fail', 'done', 'done', 'done', 'half', 'fail', 'done', 'done', 'done'];
   const P = [70, 50, 70, 90, 70, 50, 30, 70, 90, 70, 50, 70, 90, 30, 90, 70, 50, 70];
@@ -44,7 +49,9 @@ require('fs').mkdirSync(OUT, { recursive: true });
   S.envelopes['env-' + day(0)] = { id: 'env-' + day(0), sealedOn: day(-1), opensOn: day(0), challenge: { id: 'b03', cat: '몸', text: '회사 저녁 안 먹고 집에서 식단' }, prob: 70, message: '', verdict: null, openedOn: null, peekedOn: null, updatedAt: 1 };
   S.memos.m1 = { id: 'm1', createdOn: day(-4), text: '주간 회고를 일요일 저녁에 하기', status: 'alive', reviews: [], nextReview: day(-1), updatedAt: 1 };
   S.memos.m2 = { id: 'm2', createdOn: day(-2), text: '점심 산책 15분', status: 'alive', reviews: [], nextReview: day(1), updatedAt: 1 };
-  const seed = JSON.stringify(S);
+  return JSON.stringify(S); };
+  const seed = build();
+  const toMonday = (8 - new Date(Date.now() - 4 * 36e5).getDay()) % 7 || 7; base = toMonday; const seedMonday = build(); base = 0;
   const shot = (p, name, full) => p.screenshot({ path: OUT + '/' + name + '.png', fullPage: !!full });
   const tap = async (p, sel) => { await p.waitForTimeout(400); await p.click(sel); await p.waitForTimeout(250); };
 
@@ -64,8 +71,13 @@ require('fs').mkdirSync(OUT, { recursive: true });
     await tap(p, '[data-tab="memo"]'); await shot(p, '7-memo' + tag, true);
     await tap(p, '[data-tab="me"]'); await shot(p, '8-me' + tag, true);
     await tap(p, '[data-k="backup"]'); await shot(p, '8b-backup' + tag, true);
+    await tap(p, '[data-k="cap-dinner"]'); await shot(p, '8c-weekly-count' + tag, true);
+    await tap(p, '[data-act="gEdit"]'); await shot(p, '8d-goal-weight' + tag, true); await tap(p, '[data-act="gCancel"]');
+    await tap(p, '.set[data-act="guide"]'); await shot(p, '8e-guide' + tag, true);
     await p.context().close();
   }
+  // 월요일: 오늘 탭 맨 아래에 지난주 한 줄
+  for (const [w0, tag] of [[390, ''], [320, '-320']]) { const mon = await page(w0, 844, seedMonday, toMonday); await mon.click('.hero-go'); await mon.waitForTimeout(1400); await mon.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await mon.waitForTimeout(200); await shot(mon, '1m-monday' + tag); await mon.context().close(); }
   const first = await page(390, 844, null); await shot(first, '0-first', true);
   await tap(first, '[data-tab="read"]'); await shot(first, '0-first-read', true); await first.context().close();
   const desk = await page(1280, 800, seed); await desk.click('.hero-go'); await desk.waitForTimeout(1400); await shot(desk, '9-desktop', true); await desk.context().close();
