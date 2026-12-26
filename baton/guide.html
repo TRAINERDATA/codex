@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#121110">
+<title>바통 사용법</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+@font-face { font-family: "Pretendard"; font-weight: 400; src: url("fonts/Pretendard-Regular.subset.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Pretendard"; font-weight: 500; src: url("fonts/Pretendard-Medium.subset.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Pretendard"; font-weight: 600; src: url("fonts/Pretendard-SemiBold.subset.woff2") format("woff2"); font-display: swap; }
+:root { --ink: #121110; --bone: #E9E3D6; --bone-2: #C6C0B4; --mute: #9E978B; --line: rgb(233 227 214 / .14); }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { background: var(--ink); -webkit-text-size-adjust: 100%; }
+body { font: 400 16px/1.6 "Pretendard", -apple-system, "Apple SD Gothic Neo", sans-serif; color: var(--bone); background: var(--ink); word-break: keep-all; overflow-wrap: anywhere; }
+main { max-width: 440px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 16px) 22px calc(env(safe-area-inset-bottom, 0px) + 40px); }
+a { color: var(--bone); text-underline-offset: 3px; }
+.back { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 500; color: var(--mute); text-decoration: none; }
+h1 { margin-top: 10px; font-size: 30px; font-weight: 600; letter-spacing: -.02em; }
+.lead { margin-top: 6px; color: var(--bone-2); }
+section { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line); }
+h2 { font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
+p, li { color: var(--bone-2); }
+section > p { margin-top: 8px; }
+b { font-weight: 600; color: var(--bone); }
+ol, ul { margin-top: 10px; padding-left: 20px; }
+li + li { margin-top: 6px; }
+.step { margin-top: 30px; }
+.step h3 { font-size: 17px; font-weight: 600; }
+.step h3 span { display: inline-block; min-width: 24px; color: var(--mute); font-variant-numeric: tabular-nums; }
+.step p { margin-top: 4px; }
+figure { margin-top: 14px; padding: 14px 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+figure img { display: block; width: 100%; height: auto; }
+figure.pad { padding: 16px 18px; }
+table { width: 100%; margin-top: 12px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 10px 0; border-bottom: 1px solid var(--line); text-align: right; font-weight: 500; }
+th:first-child, td:first-child { text-align: left; }
+thead th { padding-top: 0; font-size: 13px; color: var(--mute); }
+.tabs-t td { text-align: left; vertical-align: top; font-weight: 400; color: var(--bone-2); }
+.tabs-t td:first-child { width: 64px; font-weight: 600; color: var(--bone); }
+.small { margin-top: 10px; font-size: 14px; color: var(--mute); }
+.end { margin-top: 36px; }
+@media print {
+  main { padding-top: 24px; }
+  .back, .end { display: none; }
+  section, .step, figure, table { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+  figure img { max-height: 560px; width: auto; max-width: 100%; margin: 0 auto; }
+}
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="./">‹ 바통으로 돌아가기</a>
+  <h1>바통 사용법</h1>
+  <p class="lead">밤에 내일 할 일 하나를 봉투에 넣고, 아침에 열어 봐요.</p>
+
+  <section>
+    <h2>처음 한 번: 휴대폰에 설치</h2>
+    <ol>
+      <li>아이폰 Safari에서 <b>trainerdata.github.io/baton</b> 을 열어요.</li>
+      <li>공유 버튼을 누르고 <b>홈 화면에 추가</b>.</li>
+      <li>앞으로는 홈 화면의 <b>바통</b> 아이콘으로만 열어요. Safari와 기록이 따로예요.</li>
+    </ol>
+    <p class="small">컴퓨터는 같은 주소를 열면 돼요. 휴대폰 기록은 자동으로 따라오지 않아요. 옮기려면 아래 ‘백업’.</p>
+  </section>
+
+  <section>
+    <h2>하루 순서</h2>
+    <p>처음 켠 날은 1번만 하면 돼요.</p>
+
+    <div class="step">
+      <h3><span>1</span>밤: 내일 미션 봉인</h3>
+      <p>미션 하나를 고르고, 해낼 것 같은 확률을 누른 뒤 <b>봉인</b>.</p>
+      <figure><img src="guide/seal.png" alt="내일 미션 셋 중 하나를 고르고 확률 70을 누른 뒤 봉인 버튼을 누르는 화면"></figure>
+    </div>
+
+    <div class="step">
+      <h3><span>2</span>아침: 봉투 열기</h3>
+      <p><b>열기</b>를 누르면 어젯밤 고른 미션이 나와요.</p>
+      <figure><img src="guide/envelope.png" alt="봉인된 검은 봉투와 열기 버튼"></figure>
+    </div>
+
+    <div class="step">
+      <h3><span>3</span>아침: 체중</h3>
+      <p>눈금을 밀어 맞추고 <b>저장</b>. 못 쟀으면 <b>건너뛰기</b>.</p>
+      <figure class="pad"><img src="guide/weight.png" alt="체중 눈금과 저장 버튼"></figure>
+    </div>
+
+    <div class="step">
+      <h3><span>4</span>낮: 체크와 독서</h3>
+      <p>해당하는 것만 눌러요. 독서 줄을 누르면 지금 읽은 쪽을 적어요. 안 해도 괜찮아요.</p>
+      <figure><img src="guide/checks.png" alt="체중, 독서, 저녁, 운동, 지출, 공부 줄"></figure>
+    </div>
+
+    <div class="step">
+      <h3><span>5</span>밤: 결과 누르기</h3>
+      <p><b>성공</b>, <b>절반</b>, <b>실패</b> 중 하나. 누르면 아래에 내일 미션이 나와요. 다시 1번.</p>
+      <figure class="pad"><img src="guide/result.png" alt="미션 카드의 성공, 절반, 실패 버튼"></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>점수</h2>
+    <p>해낼 것 같은 확률을 그대로 누르면 길게 볼 때 점수가 가장 많이 쌓여요.</p>
+    <table class="score">
+      <thead><tr><th>건 확률</th><th>성공</th><th>절반</th><th>실패</th></tr></thead>
+      <tbody>
+        <tr><td>10%</td><td>+10</td><td>+8</td><td>+5</td></tr>
+        <tr><td>30%</td><td>+26</td><td>+14</td><td>+1</td></tr>
+        <tr><td>50%</td><td>+38</td><td>+16</td><td>−7</td></tr>
+        <tr><td>70%</td><td>+46</td><td>+14</td><td>−19</td></tr>
+        <tr><td>90%</td><td>+50</td><td>+8</td><td>−35</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>나머지 탭</h2>
+    <table class="tabs-t">
+      <tbody>
+        <tr><td>기록</td><td>지난 봉투를 달력과 목록으로 봐요.</td></tr>
+        <tr><td>독서</td><td>읽는 책과 올해 목표.</td></tr>
+        <tr><td>메모</td><td>떠오른 생각 한 줄. 3일 뒤 다시 보여 줘요.</td></tr>
+        <tr><td>통계</td><td>점수, 확률 감각, 체중 그래프와 목표, 백업, 사용법.</td></tr>
+      </tbody>
+    </table>
+    <figure><img src="guide/stats.png" alt="통계 탭의 점수와 확률 감각"></figure>
+  </section>
+
+  <section>
+    <h2>백업 (꼭 하세요)</h2>
+    <p>기록은 이 기기 안에만 있어요. 2주에 한 번, <b>통계 → 백업 → 백업 복사</b> 를 누르고 메모 앱에 붙여 두세요.</p>
+    <p>되살릴 때는 같은 칸에 붙여 넣고 <b>가져오기</b>.</p>
+    <figure class="pad"><img src="guide/backup.png" alt="백업 복사 버튼, 붙여 넣는 칸, 가져오기 버튼"></figure>
+  </section>
+
+  <section>
+    <h2>알람</h2>
+    <p>앱은 알람을 보내지 못해요. 아이폰 <b>미리 알림</b> 앱에 만들어 두세요.</p>
+    <ol>
+      <li>새로운 미리 알림, 제목은 <b>바통 봉인</b>.</li>
+      <li>세부사항에서 <b>시간</b>을 켜고 자기 전 시각.</li>
+      <li><b>반복</b>을 <b>매일</b>로.</li>
+      <li>아침용 <b>바통 봉투</b>도 똑같이 하나.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>1월 7일부터</h2>
+    <p>그대로 계속 쓰면 돼요. 서버도 Claude도 필요 없어요.</p>
+    <p>고치고 싶으면 다른 AI에게 <a href="https://github.com/TRAINERDATA/baton">github.com/TRAINERDATA/baton</a> 주소를 주고 “README를 읽고 고쳐 줘”라고 하세요.</p>
+  </section>
+
+  <p class="end"><a class="back" href="./">‹ 바통으로 돌아가기</a></p>
+</main>
+</body>
+</html>

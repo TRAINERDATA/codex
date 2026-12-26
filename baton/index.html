@@ -355,6 +355,7 @@ textarea.field:focus { border-color: var(--bone); }
 .g-marks .mk { color: var(--bone); }
 .g-addr { color: var(--bone); word-break: break-all; -webkit-user-select: all; user-select: all; }
 .g-end { margin-top: var(--s-6); }
+.g-pic { justify-self: start; align-self: flex-start; padding-left: 0; text-decoration: none; }
 .nudge { margin-top: var(--s-6); padding-top: var(--s-4); border-top: 1px solid var(--line); }
 .nudge-k { font-size: var(--t-s); color: var(--mute); }
 .nudge-t { margin-top: var(--s-1); }
@@ -1352,7 +1353,8 @@ function viewGuide() {
   const list = (items) => `<ul class="g-list">${items.filter(Boolean).map(x => `<li>${x}</li>`).join('')}</ul>`;
   const here = location.protocol === 'https:' && !window.claude ? location.origin + location.pathname.replace(/index\.html$/, '') : ''; // 미리보기 안의 주소는 알려 줄 의미가 없다
   const gaps = REVIEW_GAPS, lastGap = gaps[gaps.length - 1];
-  let h = `<div class="sec-head"><h2>사용법</h2><button class="link" data-act="guide">닫기</button></div>`;
+  let h = `<div class="sec-head"><h2>사용법</h2><button class="link" data-act="guide">닫기</button></div>
+    <a class="link g-pic" href="guide.html">그림으로 보기${icon('right')}</a>`;
   h += sec('하루 흐름', `<ol class="how"><li><b>밤</b><span>내일 미션 하나를 고르고, 해낼 확률을 누르고, 봉인해요.</span></li>
       <li><b>아침</b><span>봉투를 열어 미션을 보고, 체중을 재요.</span></li><li><b>밤</b><span>성공, 절반, 실패 중 하나를 누르고 다음 봉투를 봉인해요.</span></li></ol>`
     + list(['미션과 확률은 미리 골라져 있어요. 그대로 봉인만 눌러도 돼요.',

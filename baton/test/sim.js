@@ -393,6 +393,16 @@ const GUARDED = new Set(['judge', 'seal', 'reset', 'startFresh', 'mDrop', 'cDel'
     return bad.join(', '); });
   expect(why === '', 'score rule properties broken (' + why + '): ' + await g.ev(() => JSON.stringify(PROBS.map(p => ['done', 'half', 'fail'].map(v => points({ prob: p, verdict: v }))))));
   for (const w of [320, 390]) { await g.p.setViewportSize({ width: w, height: 800 }); expect(await g.ev(() => document.documentElement.scrollWidth <= innerWidth), 'guide overflows at ' + w); }
+  // 그림 설명서(guide.html): 앱의 사용법에서 열리고, 사진이 모두 있고, 점수표가 points()와 같고, 앱으로 돌아온다.
+  const pic = on(await mk()); await pic.p.goto(URL);
+  const table = await pic.ev(() => PROBS.map(p => [p + '%'].concat(['done', 'half', 'fail'].map(v => signed(points({ prob: p, verdict: v }))))));
+  await pic.p.click('.intro [data-act="guide"]'); await pic.p.click('a[href="guide.html"]'); await pic.p.waitForLoadState('load');
+  expect((await pic.p.title()) === '바통 사용법' && await pic.ev(() => document.images.length >= 7 && [...document.images].every(i => i.naturalWidth > 0)), 'picture guide opens with all pictures');
+  const shown = await pic.ev(() => [...document.querySelectorAll('table.score tbody tr')].map(r => [...r.children].map(c => c.textContent)));
+  expect(JSON.stringify(shown) === JSON.stringify(table), 'picture guide score table matches points(): ' + JSON.stringify(shown));
+  for (const w of [320, 390]) { await pic.p.setViewportSize({ width: w, height: 800 }); expect(await pic.ev(() => document.documentElement.scrollWidth <= innerWidth), 'picture guide overflows at ' + w); }
+  await pic.p.click('a.back'); await pic.p.waitForLoadState('load'); expect(await pic.has('.tabs'), 'back link returns to the app');
+  await pic.p.context().close();
   // 합계가 0보다 작으면 빼기표는 다른 점수와 같은 글자(−). 결과 이름이 VERDICT에 없으면('constructor' 같은 이름, 글자가 아닌 값) 판정하지 않은 봉투로 읽는다.
   const neg = on(await mk()); await neg.p.goto(URL);
   await neg.ev(() => { const T = today(), envelopes = {}; [['fail', 90], ['constructor', 70], [['done'], 90]].forEach(([verdict, prob], i) => { const o = addDays(T, -1 - i); envelopes['env-' + o] = { id: 'env-' + o, sealedOn: addDays(o, -1), opensOn: o, challenge: { id: 'own', cat: '몸', text: '미션' }, prob, message: '', verdict, openedOn: o, peekedOn: o, updatedAt: 5 }; });
