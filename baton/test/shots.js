@@ -64,7 +64,7 @@ require('fs').mkdirSync(OUT, { recursive: true });
     await tap(p, '[data-act="rEdit"]'); await shot(p, '2c-reading' + tag, true);
     await p.evaluate(() => { const r = document.getElementById('pruler'); r.scrollLeft += 8 * 23; }); await p.waitForTimeout(200);
     await tap(p, '[data-act="rSave"]');
-    await tap(p, '[data-act="judge"][data-v="done"]'); await shot(p, '3-night' + tag, true);
+    await tap(p, '[data-act="judge"][data-v="done"]'); await p.waitForTimeout(500); await shot(p, '3-night' + tag, true); // 점수가 굴러서 멈춘 뒤에 찍는다
     await tap(p, '[data-act="seal"]'); await p.waitForTimeout(700); await shot(p, '4-sealed' + tag, true);
     await tap(p, '[data-tab="book"]'); await shot(p, '5-book' + tag, true);
     await tap(p, '[data-tab="read"]'); await shot(p, '6-read' + tag, true);

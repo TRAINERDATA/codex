@@ -383,8 +383,23 @@ const GUARDED = new Set(['judge', 'seal', 'reset', 'startFresh', 'mDrop', 'cDel'
   await g.tab('me'); await g.p.click('.set[data-act="guide"]');
   expect((await g.text('.main h2')) === '사용법' && (await g.p.$$('.g-table tbody tr')).length === 5, 'guide opens');
   expect(await g.ev(() => [...document.querySelectorAll('.g-table tbody tr')].every((r, i) => r.children[1].textContent === signed(points({ prob: PROBS[i], verdict: 'done' })) && r.children[3].textContent === signed(points({ prob: PROBS[i], verdict: 'fail' })))), 'guide score table matches points()');
-  expect(await g.ev(() => JSON.stringify(PROBS.map(p => ['done', 'half', 'fail'].map(v => points({ prob: p, verdict: v })))) === '[[10,8,5],[10,8,5],[10,5,0],[26,1,-24],[34,-11,-56]]'), 'the score table is the one written in the README');
+  expect(await g.ev(() => JSON.stringify(PROBS.map(p => ['done', 'half', 'fail'].map(v => points({ prob: p, verdict: v })))) === '[[10,8,5],[26,14,1],[38,16,-7],[46,14,-19],[50,8,-35]]'), 'the score table is the one written in the README');
+  // 점수 규칙의 성질: 될 것 같은 확률을 그대로 거는 쪽의 기대 점수가 가장 크다(절반은 성공 0.5번으로 친다). 성공 > 절반 > 실패. 가장 낮은 성공도 가장 높은 실패보다 크다.
+  const why = await g.ev(() => { const pt = (p, v) => points({ prob: p, verdict: v }), bad = [];
+    for (const q of PROBS) { const ev = (p) => q * pt(p, 'done') + (100 - q) * pt(p, 'fail'), best = PROBS.filter(p => p !== q).every(p => ev(q) > ev(p)); if (!best) bad.push('bet ' + q); }
+    for (const q of PROBS) for (const h of [0, 20, 40]) { const d = q - h / 2; if (d < 0 || d + h > 100) continue; const ev = (p) => d * pt(p, 'done') + h * pt(p, 'half') + (100 - d - h) * pt(p, 'fail'); if (!PROBS.filter(p => p !== q).every(p => ev(q) > ev(p))) bad.push('half ' + q + '/' + h); }
+    for (const p of PROBS) if (!(pt(p, 'done') > pt(p, 'half') && pt(p, 'half') > pt(p, 'fail'))) bad.push('order ' + p);
+    if (!(Math.min(...PROBS.map(p => pt(p, 'done'))) > Math.max(...PROBS.map(p => pt(p, 'fail'))))) bad.push('done below fail');
+    return bad.join(', '); });
+  expect(why === '', 'score rule properties broken (' + why + '): ' + await g.ev(() => JSON.stringify(PROBS.map(p => ['done', 'half', 'fail'].map(v => points({ prob: p, verdict: v }))))));
   for (const w of [320, 390]) { await g.p.setViewportSize({ width: w, height: 800 }); expect(await g.ev(() => document.documentElement.scrollWidth <= innerWidth), 'guide overflows at ' + w); }
+  // 합계가 0보다 작으면 빼기표는 다른 점수와 같은 글자(−). 결과 이름이 VERDICT에 없으면('constructor' 같은 이름, 글자가 아닌 값) 판정하지 않은 봉투로 읽는다.
+  const neg = on(await mk()); await neg.p.goto(URL);
+  await neg.ev(() => { const T = today(), envelopes = {}; [['fail', 90], ['constructor', 70], [['done'], 90]].forEach(([verdict, prob], i) => { const o = addDays(T, -1 - i); envelopes['env-' + o] = { id: 'env-' + o, sealedOn: addDays(o, -1), opensOn: o, challenge: { id: 'own', cat: '몸', text: '미션' }, prob, message: '', verdict, openedOn: o, peekedOn: o, updatedAt: 5 }; });
+    importBackup(JSON.stringify({ schemaVersion: 1, envelopes })); ui.tab = 'me'; render(); });
+  await neg.p.waitForTimeout(750); // 합계가 굴러서 멈춘 뒤에 읽는다
+  expect(await neg.ev(() => totalScore() === -35 && envelopes().filter(e => e.verdict).length === 1 && stats().judged === 1) && (await neg.text('#score')) === '\u221235' && (await neg.text('.total-n')) === '\u221235' && !(await neg.text('.calib')).includes('NaN'), 'a negative total uses the minus sign; unknown verdict names are not judged: ' + await neg.ev(() => JSON.stringify([totalScore(), envelopes().map(e => e.verdict), document.getElementById('score').textContent])));
+  await neg.p.context().close();
   await g.p.click('.g-end'); expect(!(await g.has('.g-table')) && await g.ev(() => ui.tab === 'me' && !ui.guide), 'guide closes back to the same tab');
   await g.p.click('.set[data-act="guide"]'); await g.tab('today'); expect(!(await g.has('.g-table')) && await g.has('[data-act="seal"]'), 'a tab closes the guide');
   await g.p.context().close();
